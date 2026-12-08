@@ -1,0 +1,6 @@
+{ ... }:
+{
+  darwinConfigurations = { };
+  packages = { };
+  evalTests = { };
+}

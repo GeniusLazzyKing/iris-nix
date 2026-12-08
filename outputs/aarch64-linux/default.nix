@@ -1,0 +1,7 @@
+{ ... }:
+{
+  nixosConfigurations = { };
+  colmena = { };
+  packages = { };
+  evalTests = { };
+}
