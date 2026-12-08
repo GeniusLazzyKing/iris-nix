@@ -1,0 +1,21 @@
+# Nix 构建产物与开发环境缓存
+result
+result-*
+.direnv/
+.pre-commit-config.yaml
+
+# 操作系统与回收站垃圾文件
+.DS_Store
+.Trash-1000/
+
+# 临时工作区与日志
+.work/
+.worktrees/
+logs/
+.env
+
+# 防止进程崩溃转储文件误提交，同时放行 Nix 核心模块命名
+core*
+!core/
+!core.nix
+!coredns*
