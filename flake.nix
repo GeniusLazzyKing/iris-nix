@@ -8,7 +8,7 @@
   #  _/ // _, _// / ___/ /  / /|  // / /   |
   # /___/_/ |_/___//____/  /_/ |_/___//_/|_|
   #
-  # I.R.I.S NIX — 声明式系统配置 
+  # I.R.I.S NIX — 系统配置
 
   description = "iris-nix: declarative configuration for the I.R.I.S. multi-device system";
 

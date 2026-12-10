@@ -2,13 +2,18 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-    ];
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+  ];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -18,13 +23,17 @@
 
   # Configure network connections interactively with nmcli or nmtui.
   networking.wireless.iwd.enable = true;
-  
+
   # Set your time zone.
   time.timeZone = "Asia/Shanghai";
 
   # Configure network proxy if necessary
   networking.proxy.default = "http://192.168.1.47:7897";
   networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+  
+  # bluetooth
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
 
   # Select internationalisation properties.
   # i18n.defaultLocale = "en_US.UTF-8";
@@ -36,9 +45,6 @@
 
   # Enable the X11 windowing system.
   # services.xserver.enable = true;
-
-
-  
 
   # Configure keymap in X11
   # services.xserver.xkb.layout = "us";
@@ -75,6 +81,8 @@
     fastfetch
     git
     impala
+    nixfmt
+    bluetui
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -119,9 +127,11 @@
   #
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
   system.stateVersion = "26.11"; # Did you read the comment?
 
 }
-
