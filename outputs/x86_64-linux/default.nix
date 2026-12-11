@@ -1,40 +1,47 @@
 # =============================================================================
-# I.R.I.S NIX — x86_64-linux 架构主机清单
+# I.R.I.S NIX — x86_64-linux 架构自动扫描与汇总
 # =============================================================================
 #
 # 文件用途:
-#   集中声明所有 x86_64-linux 架构的主机系统配置入口，
-#   交由上层 outputs/default.nix 统一收集与汇总。
+#   使用 haumea 自动扫描 ./src 目录下的所有主机与虚拟机配置，
+#   将其统一汇总后交由上层 outputs/default.nix 分发。
 #
 # 系统定位:
-#   iris-nix 仓库的架构级配置路由，由 outputs/default.nix 按芯片类型导入。
+#   iris-nix 仓库的架构级配置入口，由 outputs/default.nix 按芯片类型导入。
 #
 # =============================================================================
 
 {
   lib,
-  system,
-  genSpecialArgs,
+  inputs,
   ...
-}:
+}@args:
 
-{
-  # ==========================================
-  # 1. 主机系统配置（nixosConfigurations）
-  # ==========================================
+let
+  # 从外部依赖包裹里拎出自动扫描工具 haumea
+  inherit (inputs) haumea;
 
-  # --- crimson 主机节点 ---
-  # 单节点 NixOS 系统构建入口（对应 --flake ~/iris-nix#crimson）
-  nixosConfigurations.crimson = lib.nixosSystem {
-    # 直接照搬上层包裹里传进来的 system（即 "x86_64-linux"）
-    inherit system;
-
-    # 传入打包好的额外参数（含 inputs、mylib、myvars）
-    specialArgs = genSpecialArgs system;
-
-    modules = [
-      # 主机核心系统配置模块（当前文件在两层子目录里，需要连退两级回到根目录）
-      ../../configuration.nix
-    ];
+  # 自动扫描 ./src 文件夹里的所有 .nix 文件，并把整个 args 包裹递给它们
+  data = haumea.lib.load {
+    src = ./src;
+    inputs = args;
   };
+
+  # 撕掉外层的文件名标签，把各台主机/虚拟机交上来的盒子排成托盘
+  dataWithoutPaths = builtins.attrValues data;
+
+  # 批量合并所有机器的系统配置与远程部署配置（缺项用空盒子保底）
+  outputs = {
+    nixosConfigurations = lib.attrsets.mergeAttrsList (
+      map (it: it.nixosConfigurations or { }) dataWithoutPaths
+    );
+    colmena = lib.attrsets.mergeAttrsList (
+      map (it: it.colmena or { }) dataWithoutPaths
+    );
+  };
+in
+outputs
+// {
+  # 保留原始扫描结果，方便以后排查哪台机器没被扫进来
+  inherit data;
 }
