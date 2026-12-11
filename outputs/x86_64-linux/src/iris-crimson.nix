@@ -29,6 +29,7 @@ let
   # 通过 mylib.relativeToRoot 从仓库根目录起算路径，免去手数 ../../../
   modules = map mylib.relativeToRoot [
     "configuration.nix"
+    "modules"
   ];
 in
 {

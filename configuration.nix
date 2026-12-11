@@ -104,17 +104,6 @@
 
   # --- 系统级软件包集 ---
   environment.systemPackages = with pkgs; [
-    # 编辑器、版本控制与基础 CLI 工具
-    neovim
-    git
-    wget
-    curl
-    nixfmt
-
-    # 系统资源监控与信息查看
-    btop
-    fastfetch
-
     # 终端交互管理工具（网络、蓝牙与 Git TUI）
     impala
     bluetui
@@ -139,12 +128,6 @@
   # ==========================================
   # 5. Nix 引擎与系统状态基线
   # ==========================================
-
-  # 启用新版 nix 命令行与 Flakes 实验特性
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
 
   # 初始安装状态基线版本（维持系统数据兼容性，切勿随意修改）
   system.stateVersion = "26.11";
