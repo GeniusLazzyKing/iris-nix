@@ -26,11 +26,18 @@ let
   name = "crimson";
 
   # --- 主机模块清单 ---
-  # 通过 mylib.relativeToRoot 从仓库根目录起算路径，免去手数 ../../../
-  modules = map mylib.relativeToRoot [
-    "configuration.nix"
-    "modules"
-  ];
+  # 先用 map 批量拼接通用目录路径，再用 ++ 追加 crimson 独有的功能开关
+  modules =
+    (map mylib.relativeToRoot [
+      "configuration.nix"
+      "modules"
+    ])
+    ++ [
+      {
+        # 主力机开启桌面与防豆腐块字体套件（未来的无头小服务器和虚拟机不写这行即保持关闭）
+        modules.desktop.fonts.enable = true;
+      }
+    ];
 in
 {
   # ==========================================
