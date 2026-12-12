@@ -14,6 +14,7 @@
 
 {
   config,
+  myvars,
   lib,
   pkgs,
   ...
@@ -97,7 +98,7 @@ in
   # ==========================================
 
   # --- 日常用户定义 ---
-  users.users.zzy = {
+  users.users.${myvars.username} = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
   };

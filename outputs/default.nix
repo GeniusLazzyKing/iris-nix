@@ -28,7 +28,7 @@ let
   inherit (inputs.nixpkgs) lib;
 
   # --- 自定义工具箱与全局常量 ---
-  # 导入公共函数库（预留占位）与多机共享数据（预留占位）
+  # 导入公共路径/扫描函数库（mylib）与跨主机共享参数表（myvars）
   mylib = import ../lib { inherit lib; };
   myvars = import ../vars { inherit lib; };
 
@@ -37,12 +37,27 @@ let
   # ==========================================
 
   # --- 额外参数打包机（specialArgs） ---
-  # 将外部依赖 inputs 与自定义工具/常量合并，供各主机配置直接取用
+  # 按设备芯片架构（system）动态组装外部依赖与自定义工具箱，供各主机与模块直接取用
   genSpecialArgs =
     system:
+    let
+      # --- 架构专属备料区 ---
+      # 后续若新增 nixpkgs-stable 等多版本软件源，可在此按当前 system 独立导入：
+      # pkgs-stable = import inputs.nixpkgs-stable {
+      #   inherit system;
+      #   config.allowUnfree = true;
+      # };
+    in
     inputs
     // {
-      inherit mylib myvars;
+      # 上方 inputs // 会平铺展开 flake.nix 里的所有依赖项；
+      # 这里再把 inputs 整箱也传下去，方便后续模块或覆写（overlays）直接整包取用
+      inherit
+        inputs
+        mylib
+        myvars
+        # pkgs-stable
+        ;
     };
 
   # --- 子目录公共材料包 ---
