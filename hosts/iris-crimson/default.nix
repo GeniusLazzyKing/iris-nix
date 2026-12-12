@@ -1,16 +1,16 @@
-# ==============================================================================
-# I.R.I.S NIX — 系统核心声明式配置
-# ==============================================================================
+# =============================================================================
+# I.R.I.S NIX — crimson 主机节点硬件与单机配置
+# =============================================================================
 #
 # 文件用途:
-#   定义主机引导加载、网络与代理、蓝牙与 PipeWire 音频、Niri 桌面环境、
-#   用户账户、远程服务以及全局系统软件包集。
+#   定义主力机 crimson 的专属硬件扫描引入、UEFI 引导加载、网络与代理、
+#   外设/桌面环境、用户账户以及系统状态基线。
 #
 # 系统定位:
-#   单节点 NixOS（crimson）的核心配置模块，由 flake.nix 直接加载；保持精简、
-#   纯净的底层架构，后续可按功能拆分为独立子模块。
+#   位于 hosts/iris-crimson/，由 outputs/x86_64-linux/src/iris-crimson.nix
+#   按文件夹路径直接加载；后续新增服务器或虚拟机时，在 hosts/ 下新建同名目录即可。
 #
-# ==============================================================================
+# =============================================================================
 
 {
   config,
@@ -19,13 +19,17 @@
   ...
 }:
 
+let
+  # --- 备料区：定义本机主机名 ---
+  hostName = "crimson";
+in
 {
   # ==========================================
-  # 1. 硬件模块与系统引导
+  # 1. 硬件扫描与系统引导
   # ==========================================
 
   imports = [
-    # 硬件扫描生成的磁盘挂载与内核驱动配置
+    # 引入同级目录下的硬件扫描文件（磁盘挂载与内核驱动）
     ./hardware-configuration.nix
   ];
 
@@ -39,42 +43,44 @@
   # 2. 网络连接、代理与本地化
   # ==========================================
 
-  # --- 主机名、无线网络与时区 ---
-  # 定义当前节点主机名
-  networking.hostName = "crimson";
-  # 启用纯 iwd 无线守护进程（配合 impala 管理网络连接）
-  networking.wireless.iwd.enable = true;
+  networking = {
+    # 同名照搬上方备料区定义的主机名 "crimson"
+    inherit hostName;
+
+    # 启用纯 iwd 无线守护进程（配合 impala 管理网络连接）
+    wireless.iwd.enable = true;
+
+    # 系统级默认 HTTP/HTTPS 代理与直连白名单
+    proxy = {
+      default = "http://192.168.1.47:7900";
+      noProxy = "127.0.0.1,localhost,internal.domain";
+    };
+  };
+
   # 系统时区设置（东八区）
   time.timeZone = "Asia/Shanghai";
 
-  # --- 全局网络代理 ---
-  # 系统级默认 HTTP/HTTPS 代理地址
-  networking.proxy.default = "http://192.168.1.47:7900";
-  # 直连白名单（本地回环与内网域名不走代理）
-  networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
   # ==========================================
-  # 3. 硬件外设与桌面环境
+  # 3. 硬件外设与桌面环境（后续可继续拆入 modules/nixos/）
   # ==========================================
 
   # --- 蓝牙服务 ---
-  # 启用 BlueZ 蓝牙协议栈支持（配合 bluetui 管理设备）
-  hardware.bluetooth.enable = true;
-  # 开机自动开启蓝牙适配器电源
-  hardware.bluetooth.powerOnBoot = true;
+  hardware.bluetooth = {
+    # 启用 BlueZ 蓝牙协议栈支持（配合 bluetui 管理设备）
+    enable = true;
+    # 开机自动开启蓝牙适配器电源
+    powerOnBoot = true;
+  };
 
   # --- 音频服务（PipeWire） ---
-  # 禁用传统 PulseAudio 服务（避免与 PipeWire 音频层冲突）
+  # 禁用传统 PulseAudio 服务（避免与 PipeWire 冲突）
   services.pulseaudio.enable = false;
   # 启用实时调度权限（降低音频延迟并防止爆音）
   security.rtkit.enable = true;
   services.pipewire = {
-    # 启用 PipeWire 多媒体与音频路由服务
     enable = true;
-    # 启用 ALSA 底层音频接口与 32 位应用兼容
     alsa.enable = true;
     alsa.support32Bit = true;
-    # 启用 PulseAudio 接口兼容层（适配桌面应用与浏览器）
     pulse.enable = true;
   };
 
@@ -87,27 +93,23 @@
   programs.niri.enable = true;
 
   # ==========================================
-  # 4. 用户账户、系统服务与软件包
+  # 4. 用户账户、远程服务与桌面软件包
   # ==========================================
 
   # --- 日常用户定义 ---
   users.users.zzy = {
-    # 创建标准交互式用户并分配家目录
     isNormalUser = true;
-    # 加入 wheel 组以赋予 sudo 提权权限
     extraGroups = [ "wheel" ];
   };
 
   # --- 远程访问服务 ---
-  # 启用 OpenSSH 服务端守护进程
   services.openssh.enable = true;
 
-  # --- 系统级软件包集 ---
+  # --- 桌面与外设专属软件包集 ---
   environment.systemPackages = with pkgs; [
-    # 终端交互管理工具（网络、蓝牙与 Git TUI）
+    # 终端交互管理工具（无线网络与蓝牙 TUI）
     impala
     bluetui
-    lazygit
 
     # Niri 桌面套件与浏览器（终端、启动器、状态栏、通知、壁纸与浏览器）
     kitty
@@ -126,7 +128,7 @@
   ];
 
   # ==========================================
-  # 5. Nix 引擎与系统状态基线
+  # 5. 系统状态基线
   # ==========================================
 
   # 初始安装状态基线版本（维持系统数据兼容性，切勿随意修改）

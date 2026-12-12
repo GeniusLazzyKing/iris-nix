@@ -29,8 +29,9 @@ let
   # 先用 map 批量拼接通用目录路径，再用 ++ 追加 crimson 独有的功能开关
   modules =
     (map mylib.relativeToRoot [
-      "configuration.nix"
-      "modules"
+      "hosts/iris-${name}"
+      "modules/base"
+      "modules/nixos"
     ])
     ++ [
       {
