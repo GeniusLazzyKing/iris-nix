@@ -24,6 +24,10 @@
   # ==========================================
 
   inputs = {
+    # ------------------------------------------
+    # 2.1 官方软件源（多分支并存）
+    # ------------------------------------------
+
     # --- 主软件源：滚动更新版（nixos-unstable） ---
     # 软件版本较新，作为系统默认基准源
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -32,7 +36,7 @@
     # 用于个别软件在滚动版出故障时临时降级使用
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
 
-        # --- 前沿开发源（master） ---
+    # --- 前沿开发源（master） ---
     # 上游最新提交分支，软件最新但经常缺少现成成品包，需要本机从头编译
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
 
@@ -40,10 +44,23 @@
     # 专门供 macOS（nix-darwin）设备使用的滚动更新源
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
+    # ------------------------------------------
+    # 2.2 AI 编码与智能体工具源
+    # ------------------------------------------
+
+    # --- 终端 AI 编程智能体仓库（llm-agents.nix） ---
+    # 每日自动打包最新的 Claude Code、Codex、OpenCode 等终端编程 Agent
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # ------------------------------------------
+    # 2.3 模块组织、用户配置与多机部署工具
+    # ------------------------------------------
+
     # --- 自动目录扫描工具（haumea） ---
     # 用来自动读取子文件夹里的每台主机与虚拟机配置文件，省去手写 import
     haumea = {
       url = "github:nix-community/haumea/v0.2.2";
+      # 复用主软件源 nixpkgs，避免重复下载两套仓库索引
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -51,6 +68,13 @@
     # 用来从主力机一键向局域网服务器和各台虚拟机同步推送配置
     colmena = {
       url = "github:nix-community/colmena";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # --- 用户级环境与配置文件管理器（home-manager） ---
+    # 用来声明式管理用户目录下的 dotfiles（如 kitty、neovim、niri、mpd/ncmpcpp 配置）
+    home-manager = {
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
