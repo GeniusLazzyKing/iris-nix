@@ -58,9 +58,6 @@ in
     };
   };
 
-  # 系统时区设置（东八区）
-  time.timeZone = "Asia/Shanghai";
-
   # ==========================================
   # 3. 硬件外设与桌面环境（后续可继续拆入 modules/nixos/）
   # ==========================================
@@ -92,19 +89,6 @@ in
   # --- Wayland 合成器 ---
   # 启用 Niri 滚动平铺式窗口管理器
   programs.niri.enable = true;
-
-  # ==========================================
-  # 4. 用户账户、远程服务与桌面软件包
-  # ==========================================
-
-  # --- 日常用户定义 ---
-  users.users.${myvars.username} = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ];
-  };
-
-  # --- 远程访问服务 ---
-  services.openssh.enable = true;
 
   # --- 桌面与外设专属软件包集 ---
   environment.systemPackages = with pkgs; [
