@@ -35,9 +35,7 @@ let
     nixosConfigurations = lib.attrsets.mergeAttrsList (
       map (it: it.nixosConfigurations or { }) dataWithoutPaths
     );
-    colmena = lib.attrsets.mergeAttrsList (
-      map (it: it.colmena or { }) dataWithoutPaths
-    );
+    colmena = lib.attrsets.mergeAttrsList (map (it: it.colmena or { }) dataWithoutPaths);
   };
 in
 outputs

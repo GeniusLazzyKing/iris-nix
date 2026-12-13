@@ -39,7 +39,6 @@
     nixfmt
 
     # --- 系统资源监控与信息查看 ---
-    btop
     fastfetch
   ];
 }

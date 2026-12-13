@@ -3,12 +3,12 @@
 # =============================================================================
 #
 # 文件用途:
-#   声明并组装 Flake 的全部构建输出（如各主机的 NixOS 系统配置入口），
+#   声明并组装 Flake 的全部构建输出（如各主机的 NixOS 系统配置入口与代码格式化器），
 #   将输出逻辑与根入口的依赖声明彻底解耦。
 #
 # 系统定位:
 #   iris-nix 仓库的构建输出子模块，由根目录 flake.nix 的 outputs 引入；
-#   负责管理与分发各设备节点的系统配置。
+#   负责实例化多版本软件源、打包参数并分发给各设备节点。
 #
 # =============================================================================
 
@@ -20,7 +20,7 @@
 
 let
   # ==========================================
-  # 1. 基础工具与全局常量
+  # 1. 基础工具、全局常量与通用仓库规则
   # ==========================================
 
   # --- 官方标准库简写 ---
@@ -32,31 +32,45 @@ let
   mylib = import ../lib { inherit lib; };
   myvars = import ../vars { inherit lib; };
 
+  # --- 通用软件仓库许可规则 ---
+  # 统一允许安装非开源（闭源）软件包，供下方多版本软件源共用
+  nixpkgsConfig = {
+    allowUnfree = true;
+  };
+
   # ==========================================
-  # 2. 下发参数封装
+  # 2. 下发参数封装（specialArgs）
   # ==========================================
 
-  # --- 额外参数打包机（specialArgs） ---
-  # 按设备芯片架构（system）动态组装外部依赖与自定义工具箱，供各主机与模块直接取用
+  # --- 额外参数打包机 ---
+  # 按设备芯片架构（system）实例化多版本软件源，并与工具箱合并下发给所有主机与模块
   genSpecialArgs =
     system:
     let
-      # --- 架构专属备料区 ---
-      # 后续若新增 nixpkgs-stable 等多版本软件源，可在此按当前 system 独立导入：
-      # pkgs-stable = import inputs.nixpkgs-stable {
-      #   inherit system;
-      #   config.allowUnfree = true;
-      # };
+      # --- 架构专属软件源实例化 ---
+      # 稳定版仓库（用于个别软件包在 unstable 出故障时临时降级）
+      pkgs-stable = import inputs.nixpkgs-stable {
+        inherit system;
+        config = nixpkgsConfig;
+      };
+
+      # 前沿开发版仓库（用于抢先获取尚未合入 unstable 的最新软件）
+      pkgs-master = import inputs.nixpkgs-master {
+        inherit system;
+        config = nixpkgsConfig;
+      };
     in
     inputs
     // {
-      # 上方 inputs // 会平铺展开 flake.nix 里的所有依赖项；
-      # 这里再把 inputs 整箱也传下去，方便后续模块或覆写（overlays）直接整包取用
+      # 上方 inputs // 会自动平铺展开 flake.nix 里的所有依赖项（含 llm-agents、home-manager 等）；
+      # 这里额外把 inputs 整箱、自定义工具与实例化后的多版本软件源一并传下去
       inherit
         inputs
         mylib
         myvars
-        # pkgs-stable
+        nixpkgsConfig
+        pkgs-stable
+        pkgs-master
         ;
     };
 
@@ -73,30 +87,58 @@ let
   };
 
   # ==========================================
-  # 3. 多架构主机收集与汇总（预留路由）
+  # 3. 多架构主机收集与汇总
   # ==========================================
 
   # --- 按芯片架构导入子配置 ---
   # 往公共材料包塞入对应芯片型号，递给各架构文件夹读取主机清单
   nixosSystems = {
     x86_64-linux = import ./x86_64-linux (args // { system = "x86_64-linux"; });
+    # 后续新增 ARM 架构 Linux 设备（如树莓派）时放开下方一行：
+    # aarch64-linux = import ./aarch64-linux (args // { system = "aarch64-linux"; });
   };
+
+  # --- 苹果 macOS 系统架构（预留占位） ---
+  # 后续建好 outputs/aarch64-darwin/ 目录后放开以下区块即可支持 nix-darwin：
+  # darwinSystems = {
+  #   aarch64-darwin = import ./aarch64-darwin (args // { system = "aarch64-darwin"; });
+  # };
+
+  # --- 汇总所有激活的系统架构名称（供 formatter 等按架构生成工具） ---
+  allSystems = nixosSystems; # 后续接上 macOS 后可改为：nixosSystems // darwinSystems;
+  allSystemNames = builtins.attrNames allSystems;
 
   # --- 剥离架构外层标签 ---
   # 撕掉外层的芯片标签，将各架构交上来的结果排成一排
   nixosSystemValues = builtins.attrValues nixosSystems;
 
-  # --- 汇总全部主机配置 ---
+  # --- 汇总全部 NixOS 主机配置 ---
   # 逐个拆出 nixosConfigurations（空目录则用空盒子保底），全部合并为一个总盒子
   nixosConfigurations = lib.attrsets.mergeAttrsList (
     map (it: it.nixosConfigurations or { }) nixosSystemValues
   );
+
+  # --- 跨架构输出生成辅助函数 ---
+  # 自动为 allSystemNames 里的每种芯片架构生成对应的输出属性
+  forAllSystems = func: (nixpkgs.lib.genAttrs allSystemNames func);
 in
 {
   # ==========================================
   # 1. 主机系统配置（nixosConfigurations）
   # ==========================================
 
-  # 直接交出上方自动收集并汇总好的全部主机配置
+  # 直接交出上方自动收集并汇总好的全部 NixOS 主机配置
   inherit nixosConfigurations;
+
+  # 后续接上 macOS 后放开下方一行：
+  # darwinConfigurations = lib.attrsets.mergeAttrsList (
+  #   map (it: it.darwinConfigurations or { }) (builtins.attrValues darwinSystems)
+  # );
+
+  # ==========================================
+  # 2. 仓库代码自动格式化器（nix fmt）
+  # ==========================================
+
+  # 运行 `nix fmt` 时自动调用官方 nixfmt 统一整理全仓 .nix 文件缩进
+  formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
 }

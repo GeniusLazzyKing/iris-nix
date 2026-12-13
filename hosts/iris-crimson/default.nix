@@ -113,7 +113,6 @@ in
     bluetui
 
     # Niri 桌面套件与浏览器（终端、启动器、状态栏、通知、壁纸与浏览器）
-    kitty
     fuzzel
     waybar
     mako
