@@ -34,12 +34,6 @@ in
     ./hardware-configuration.nix
   ];
 
-  # --- UEFI 引导加载器 ---
-  # 启用 systemd-boot 轻量级 UEFI 引导器
-  boot.loader.systemd-boot.enable = true;
-  # 允许切换配置时写入主板 EFI 启动项变量
-  boot.loader.efi.canTouchEfiVariables = true;
-
   # ==========================================
   # 2. 网络连接、代理与本地化
   # ==========================================
