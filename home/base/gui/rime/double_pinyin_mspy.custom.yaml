@@ -24,9 +24,9 @@ patch:
   # 2. 中英文切换与常用快捷键
   # ==========================================
 
-  # --- 单击左 Shift 保持原状态，单击右 Shift 提交当前编码并切换中英文 ---
-  ascii_composer/switch_key/Shift_L: noop
-  ascii_composer/switch_key/Shift_R: commit_code
+  # --- 单击左 Shift 提交当前编码并切换中英文，右 Shift 仅作普通修饰键 ---
+  ascii_composer/switch_key/Shift_L: commit_code
+  ascii_composer/switch_key/Shift_R: noop
 
   # --- 在默认快捷键基础上追加个人绑定 ---
   key_binder/bindings/+:
