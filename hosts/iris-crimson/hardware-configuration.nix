@@ -4,7 +4,7 @@
 #
 # 文件用途:
 #   定义主力机 crimson 的早期内核驱动、物理分区 UUID 挂载点、Swap 交换分区、
-#   CPU 微码补丁以及 systemd-boot UEFI 引导器与内核分支。
+#   CPU 微码补丁、蓝牙固件以及 systemd-boot UEFI 引导器与内核分支。
 #
 # 系统定位:
 #   位于 hosts/iris-crimson/hardware-configuration.nix，由同级 default.nix 导入；
@@ -88,4 +88,14 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+
+  # ==========================================
+  # 5. 蓝牙固件（Broadcom BCM20702A1）
+  # ==========================================
+
+  # 单独放行本机蓝牙芯片所需的非自由固件包
+  nixpkgs.config.allowUnfreePackages = [ "broadcom-bt-firmware" ];
+
+  # 供 btusb 驱动在初始化时加载固件补丁（USB ID：0a5c:21e6）
+  hardware.firmware = [ pkgs.broadcom-bt-firmware ];
 }
