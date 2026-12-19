@@ -32,6 +32,8 @@ in
   imports = [
     # 引入同级目录下的硬件扫描文件（磁盘挂载与内核驱动）
     ./hardware-configuration.nix
+    # 引入本机 Intel 核显硬件解码配置（VA-API）
+    ./hardware-intel-igpu.nix
   ];
 
   # ==========================================
