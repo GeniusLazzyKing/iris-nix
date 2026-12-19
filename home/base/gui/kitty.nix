@@ -34,7 +34,7 @@
       hide_window_decorations = "yes";
 
       # --- 画面边距与光标 ---
-      window_padding_width = 8;
+      window_padding_width = 0;
       cursor_shape = "beam";
       confirm_os_window_close = 0;
       enable_audio_bell = false;
