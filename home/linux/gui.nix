@@ -22,8 +22,7 @@
     ../base/gui
     ../base/tui
 
-    # --- 后续按需逐行追加 Linux 桌面软件 ---
-    # ./gui/kitty.nix
-    # ./gui/niri.nix
+    # --- Linux 图形桌面专属模块（Fcitx5 输入法等） ---
+    ./gui
   ];
 }
