@@ -34,6 +34,8 @@ in
     ./hardware-configuration.nix
     # 引入本机 Intel 核显硬件解码配置（VA-API）
     ./hardware-intel-igpu.nix
+    # 引入本机 NVIDIA 独显外接显示与文字控制台切换配置（TTY）
+    ./hardware-nvidia.nix
   ];
 
   # ==========================================
