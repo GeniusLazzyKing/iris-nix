@@ -88,4 +88,5 @@
 
 - [Nix 语法与命令速查](./docs/nix-notes.md)
 - [本机系统入口](./outputs/x86_64-linux/src/iris-crimson.nix)、[用户入口](./home/hosts/linux/iris-crimson.nix)、[工位配置](./home/base/tui/agents/packages.nix)
-- 阶段结束时简短更新本条。Herdr 三人面板、Niri 配置和桌面分层已验证。四个新模块已纳入 Git，仓库直接构建与提交前检查通过。仍运行第 44 代，待用户安排激活和运行时验收。
+- 阶段结束时简短更新本条。第 45 代已激活配置 `30932a4`。系统构建、提交前检查、Home
+  Manager 激活和 Niri 校验通过，已核对 iris-desk、Herdr 和 10 个迁移程序的用户路径。桌面交互待实测。
