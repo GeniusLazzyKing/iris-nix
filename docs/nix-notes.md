@@ -55,11 +55,11 @@
 # 无损体检：检查语法和路径有没有写错（完全不碰当前系统）
 nix flake check
 
-# 查看成品清单：树状列出仓库最终交出的主机名（如 crimson）
+# 查看成品清单：树状列出仓库最终交出的配置名（如 crimson-niri）
 nix flake show
 
 # 正式构建并切换生效
-sudo nixos-rebuild switch --flake ~/iris-nix#crimson
+sudo nixos-rebuild switch --flake ~/iris-nix#crimson-niri
 
 # 自动整理排版（配置了 formatter 时可用）
 nix fmt

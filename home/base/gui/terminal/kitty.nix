@@ -7,8 +7,8 @@
 #   关闭客户端顶部标题栏以适配 Wayland 平铺桌面，并内嵌标准 Gruvbox Dark 配色。
 #
 # 系统定位:
-#   属于 Linux 图形桌面模块（home/linux/gui/kitty.nix），
-#   由角色清单 home/linux/gui.nix 导入，自动生成 ~/.config/kitty/kitty.conf。
+#   属于跨平台图形终端模块（home/base/gui/terminal/kitty.nix），
+#   由同级 default.nix 自动加载，自动生成 ~/.config/kitty/kitty.conf。
 #
 # =============================================================================
 

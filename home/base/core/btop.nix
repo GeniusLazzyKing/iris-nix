@@ -7,7 +7,7 @@
 #   统一使用 Gruvbox Dark 配色与透明背景，融入纯文本终端界面。
 #
 # 系统定位:
-#   位于 home/base/btop.nix，由 home/base/default.nix 自动扫描加载；
+#   位于 home/base/core/btop.nix，由同级 default.nix 自动扫描加载；
 #   所有启用 Home Manager 的设备均会共享此监控界面配置。
 #
 # =============================================================================

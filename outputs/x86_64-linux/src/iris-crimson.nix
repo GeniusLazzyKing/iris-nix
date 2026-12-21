@@ -7,7 +7,7 @@
 #   由上层 outputs/x86_64-linux/default.nix 通过 haumea 自动扫描并汇总。
 #
 # 系统定位:
-#   单机组装清单（对应命令 --flake ~/iris-nix#crimson）；
+#   单机组装清单（对应命令 --flake ~/iris-nix#crimson-niri）；
 #   采用 @args + 属性集合并（//）写法，将模块清单与依赖参数一次性传入 mylib.nixosSystem。
 #
 # =============================================================================
@@ -26,8 +26,7 @@
 }@args:
 
 let
-  # --- 主机构建名 ---
-  # 决定命令行 --flake ~/iris-nix#<名字> 的后缀
+  # 主机名保持不变，桌面输出名为 <主机名>-niri。
   name = "crimson";
 
   # ==========================================
@@ -37,9 +36,8 @@ let
     # --- 系统级模块清单（NixOS） ---
     nixos-modules =
       (map mylib.relativeToRoot [
+        "modules/nixos/desktop.nix"
         "hosts/iris-${name}"
-        "modules/base"
-        "modules/nixos"
       ])
       ++ [
         {
@@ -51,16 +49,23 @@ let
     # --- 用户级模块清单（Home Manager） ---
     # 指向 crimson 专属用户入口，由它再去汇总角色清单与本机覆盖项
     home-modules = map mylib.relativeToRoot [
-      "home/hosts/iris-${name}.nix"
+      "home/hosts/linux/iris-${name}.nix"
     ];
+  };
+
+  # ==========================================
+  # 2. 组合 Niri 桌面与主机基础配置
+  # ==========================================
+  modules-niri = {
+    nixos-modules = [
+      { programs.niri.enable = true; }
+    ]
+    ++ base-modules.nixos-modules;
+    home-modules = base-modules.home-modules;
   };
 in
 {
-  # ==========================================
-  # 2. 导出 crimson 主机配置
-  # ==========================================
-  # 利用 // 运算符把 base-modules 与顶部捕获的 args 合并为一个完整属性集传入工厂
   nixosConfigurations = {
-    "${name}" = mylib.nixosSystem (base-modules // args);
+    "${name}-niri" = mylib.nixosSystem (modules-niri // args);
   };
 }

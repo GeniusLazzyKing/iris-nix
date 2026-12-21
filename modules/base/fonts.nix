@@ -7,7 +7,7 @@
 #   并通过自定义开关控制，避免无头服务器与轻量虚拟机安装多余字体。
 #
 # 系统定位:
-#   位于 modules/nixos/，由 modules/nixos/default.nix 通过 scanPaths 自动加载；
+#   位于 modules/base/，由 modules/base/default.nix 通过 scanPaths 自动加载；
 #   默认关闭，需在桌面主机的配置中显式开启 modules.desktop.fonts.enable = true。
 #
 # =============================================================================
