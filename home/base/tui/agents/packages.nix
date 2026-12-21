@@ -33,6 +33,7 @@ in
   # ==========================================
 
   home.packages = [
+    agentPackages.codex
     # --- Google Antigravity 纯终端 TUI 客户端（安装后执行命令为 agy） ---
     agentPackages.antigravity-cli
   ];
