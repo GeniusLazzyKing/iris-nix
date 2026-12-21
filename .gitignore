@@ -1,0 +1,2 @@
+# 由 git-hooks.nix 在进入开发环境时生成。
+.pre-commit-config.yaml

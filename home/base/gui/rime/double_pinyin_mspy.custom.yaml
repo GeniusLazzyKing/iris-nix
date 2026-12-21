@@ -39,11 +39,11 @@ patch:
   # ==========================================
 
   # --- 方括号与花括号优先输出直角引号，其他标点沿用官方规则 ---
-  "punctuator/half_shape/[": [ "「", "【", "〔", "［" ]
-  "punctuator/half_shape/]": [ "」", "】", "〕", "］" ]
-  "punctuator/half_shape/{": [ "『", "〖", "｛" ]
-  "punctuator/half_shape/}": [ "』", "〗", "｝" ]
-  "punctuator/full_shape/[": [ "「", "【", "〔", "［" ]
-  "punctuator/full_shape/]": [ "」", "】", "〕", "］" ]
-  "punctuator/full_shape/{": [ "『", "〖", "｛" ]
-  "punctuator/full_shape/}": [ "』", "〗", "｝" ]
+  "punctuator/half_shape/[": ["「", "【", "〔", "［"]
+  "punctuator/half_shape/]": ["」", "】", "〕", "］"]
+  "punctuator/half_shape/{": ["『", "〖", "｛"]
+  "punctuator/half_shape/}": ["』", "〗", "｝"]
+  "punctuator/full_shape/[": ["「", "【", "〔", "［"]
+  "punctuator/full_shape/]": ["」", "】", "〕", "］"]
+  "punctuator/full_shape/{": ["『", "〖", "｛"]
+  "punctuator/full_shape/}": ["』", "〗", "｝"]

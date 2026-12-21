@@ -56,6 +56,13 @@
     # 2.3 模块组织、用户配置与多机部署工具
     # ------------------------------------------
 
+    # --- 提交前检查（Git hooks） ---
+    # 与系统共用 nixpkgs，检查规则集中在 outputs/default.nix。
+    pre-commit-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # --- 自动目录扫描工具（haumea） ---
     # 用来自动读取子文件夹里的每台主机与虚拟机配置文件，省去手写 import
     haumea = {

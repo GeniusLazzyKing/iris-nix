@@ -15,6 +15,7 @@
 {
   self,
   nixpkgs,
+  pre-commit-hooks,
   ...
 }@inputs:
 
@@ -136,7 +137,71 @@ in
   # );
 
   # ==========================================
-  # 2. 仓库代码自动格式化器（nix fmt）
+  # 2. 提交前检查（nix flake check）
+  # ==========================================
+
+  checks = forAllSystems (system: {
+    pre-commit-check = pre-commit-hooks.lib.${system}.run {
+      src = mylib.relativeToRoot ".";
+      hooks = {
+        nixfmt = {
+          enable = true;
+          settings.width = 100;
+        };
+        typos = {
+          enable = true;
+          settings = {
+            write = true;
+            configPath = ".typos.toml";
+            # 钩子直接传入文件路径，需在此重复排除输入法词库。
+            exclude = "rime-data/|home/base/gui/rime/flypy_user.txt";
+          };
+        };
+        prettier = {
+          enable = true;
+          settings = {
+            write = true;
+            configPath = ".prettierrc.yaml";
+          };
+        };
+      };
+    };
+  });
+
+  # ==========================================
+  # 3. 仓库开发环境（nix develop）
+  # ==========================================
+
+  devShells = forAllSystems (
+    system:
+    let
+      pkgs = nixpkgs.legacyPackages.${system};
+    in
+    {
+      default = pkgs.mkShell {
+        packages = with pkgs; [
+          # 提供交互式 Bash，确保 cc 使用 GCC 编译 Neovim 的 Tree-sitter 解析器。
+          bashInteractive
+          gcc
+
+          # Nix 格式化、未使用变量检查与静态分析
+          nixfmt
+          deadnix
+          statix
+
+          # 拼写检查和文档格式化
+          typos
+          prettier
+        ];
+        name = "dots";
+        # 进入开发环境时，安装上方检查配置生成的 Git 钩子。
+        inherit (self.checks.${system}.pre-commit-check) shellHook;
+      };
+    }
+  );
+
+  # ==========================================
+  # 4. 仓库代码自动格式化器（nix fmt）
   # ==========================================
 
   # 运行 `nix fmt` 时自动调用官方 nixfmt 统一整理全仓 .nix 文件缩进
