@@ -1,0 +1,22 @@
+// =============================================================================
+// I.R.I.S NIRI — 概览图层与窗口规则
+// =============================================================================
+//
+// 在概览中显示 awww 壁纸，保留终端与画中画的窗口规则。
+//
+// =============================================================================
+
+layer-rule {
+    match namespace="^awww-daemon$"
+    place-within-backdrop true
+}
+
+window-rule {
+    match app-id=r#"^org\.wezfurlong\.wezterm$"#
+    default-column-width {}
+}
+
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}

@@ -1,0 +1,24 @@
+// =============================================================================
+// I.R.I.S NIRI — 壁纸与状态栏自启
+// =============================================================================
+//
+// 启动 awww 后等待显示器就绪，再加载壁纸。Waybar 仍使用原有配置。
+//
+// =============================================================================
+
+spawn-at-startup "awww-daemon"
+
+// 等待 awww 识别到显示器后再加载壁纸，避免接口编号变化导致缓存失效
+spawn-sh-at-startup r#"
+    wallpaper="$HOME/Pictures/Wallpaper/iris_wall_corner_2560x1440.png"
+    for attempt in $(seq 1 50); do
+        if [ -n "$(awww query 2>/dev/null)" ]; then
+            exec awww img "$wallpaper" --transition-type none
+        fi
+        sleep 0.2
+    done
+    echo 'awww 未在 10 秒内识别到显示器' >&2
+    exit 1
+"#
+
+spawn-at-startup "waybar"

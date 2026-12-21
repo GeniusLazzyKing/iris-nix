@@ -1,0 +1,192 @@
+// =============================================================================
+// I.R.I.S NIRI — 全局快捷键绑定模块
+// =============================================================================
+//
+// 文件用途:
+//   定义应用启动、硬件媒体控制、窗口与多屏聚焦移动、工作区导航、布局尺寸
+//   调整以及截图与会话控制等全局键位映射。
+//
+// 系统定位:
+//   Niri 合成器的键盘交互子模块，由 config.kdl 引入；导航与移动统一采用
+//   Vim 风格（HJKL）键位，保持纯键盘操作流畅一致。
+//
+// =============================================================================
+
+binds {
+    // ==========================================
+    // 1. 常用应用与系统辅助
+    // ==========================================
+
+    // 显示快捷键帮助浮层
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // 启动终端（Kitty）、应用启动器（Fuzzel）与锁屏（swaylock）
+    Mod+Return  hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
+    Mod+D       hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+
+    // 开关屏幕阅读器（Orca，锁屏状态下可用）
+    Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
+
+    // ==========================================
+    // 2. 音量、媒体与屏幕亮度控制
+    // ==========================================
+
+    // --- 音频输出与麦克风（PipeWire / wpctl） ---
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+
+    // --- 媒体播放控制（MPRIS / playerctl） ---
+    XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next"; }
+
+    // --- 屏幕背光亮度（brightnessctl） ---
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+
+    // ==========================================
+    // 3. 概览视图与窗口关闭
+    // ==========================================
+
+    // 开关工作区缩略图概览视图
+    Mod+O repeat=false { toggle-overview; }
+    // 关闭当前聚焦窗口
+    Mod+Q repeat=false { close-window; }
+
+    // ==========================================
+    // 4. 窗口与多屏导航（HJKL）
+    // ==========================================
+
+    // --- 窗口与列聚焦（HJKL / 首尾列） ---
+    Mod+H    { focus-column-left; }
+    Mod+J    { focus-window-down; }
+    Mod+K    { focus-window-up; }
+    Mod+L    { focus-column-right; }
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+
+    // --- 窗口与列移动（Ctrl + HJKL / 首尾列） ---
+    Mod+Ctrl+H    { move-column-left; }
+    Mod+Ctrl+J    { move-window-down; }
+    Mod+Ctrl+K    { move-window-up; }
+    Mod+Ctrl+L    { move-column-right; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+End  { move-column-to-last; }
+
+    // --- 多屏焦点切换（Shift + HJKL） ---
+    Mod+Shift+H { focus-monitor-left; }
+    Mod+Shift+J { focus-monitor-down; }
+    Mod+Shift+K { focus-monitor-up; }
+    Mod+Shift+L { focus-monitor-right; }
+
+    // --- 跨屏移动当前列（Shift + Ctrl + HJKL） ---
+    Mod+Shift+Ctrl+H { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+J { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+K { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
+
+    // ==========================================
+    // 5. 工作区切换与鼠标滚轮导航
+    // ==========================================
+
+    // --- 相对上下切换与移动工作区 ---
+    Mod+Page_Down       { focus-workspace-down; }
+    Mod+Page_Up         { focus-workspace-up; }
+    Mod+U               { focus-workspace-down; }
+    Mod+I               { focus-workspace-up; }
+    Mod+Ctrl+Page_Down  { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up    { move-column-to-workspace-up; }
+    Mod+Ctrl+U          { move-column-to-workspace-down; }
+    Mod+Ctrl+I          { move-column-to-workspace-up; }
+    Mod+Shift+Page_Down { move-workspace-down; }
+    Mod+Shift+Page_Up   { move-workspace-up; }
+    Mod+Shift+U         { move-workspace-down; }
+    Mod+Shift+I         { move-workspace-up; }
+
+    // --- 按序号直达或移动至指定工作区（1–9） ---
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+
+    // --- 鼠标滚轮切换工作区与列 ---
+    Mod+WheelScrollDown            cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp              cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown       cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp         cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+WheelScrollRight           { focus-column-right; }
+    Mod+WheelScrollLeft            { focus-column-left; }
+    Mod+Ctrl+WheelScrollRight      { move-column-right; }
+    Mod+Ctrl+WheelScrollLeft       { move-column-left; }
+    Mod+Shift+WheelScrollDown      { focus-column-right; }
+    Mod+Shift+WheelScrollUp        { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
+
+    // ==========================================
+    // 6. 列编排、尺寸调整与窗口模式
+    // ==========================================
+
+    // --- 列合并与窗口拆出 ---
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma        { consume-window-into-column; }
+    Mod+Period       { expel-window-from-column; }
+
+    // --- 预设尺寸、最大化、居中与步进微调 ---
+    Mod+R            { switch-preset-column-width; }
+    Mod+Shift+R      { switch-preset-column-width-back; }
+    Mod+Ctrl+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R       { reset-window-height; }
+    Mod+F            { maximize-column; }
+    Mod+Shift+F      { fullscreen-window; }
+    Mod+M            { maximize-window-to-edges; }
+    Mod+Ctrl+F       { expand-column-to-available-width; }
+    Mod+C            { center-column; }
+    Mod+Ctrl+C       { center-visible-columns; }
+    Mod+Minus        { set-column-width "-10%"; }
+    Mod+Equal        { set-column-width "+10%"; }
+    Mod+Shift+Minus  { set-window-height "-10%"; }
+    Mod+Shift+Equal  { set-window-height "+10%"; }
+
+    // --- 浮动布局与标签页展示 ---
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+    Mod+W       { toggle-column-tabbed-display; }
+
+    // ==========================================
+    // 7. 截图、快捷拦截与会话电源
+    // ==========================================
+
+    // 区域截图、全屏截图与当前窗口截图
+    Print      { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print  { screenshot-window; }
+
+    // 解除/恢复应用的快捷键拦截（用于远程桌面或虚拟机逃生）
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // 退出 Niri 会话与关闭显示器电源
+    Mod+Shift+E     { quit; }
+    Ctrl+Alt+Delete { quit; }
+    Mod+Shift+P     { power-off-monitors; }
+}

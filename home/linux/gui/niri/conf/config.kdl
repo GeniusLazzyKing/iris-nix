@@ -1,0 +1,68 @@
+// config.kdl — 声明并路由各子模块的 Niri 合成器总入口文件。
+//
+//     ________  _________    _   __________  ____
+//    /  _/ __ \/  _/ ___/   / | / /  _/ __ \/  _/
+//    / // /_/ // / \__ \   /  |/ // // /_/ // /
+//  _/ // _, _// / ___/ /  / /|  // // _, _// /
+// /___/_/ |_/___//____/  /_/ |_/___/_/ |_/___/
+//
+// I.R.I.S NIRI — Wayland 窗口管理器配置
+
+// ==========================================
+// 1. 公共配置与主机硬件
+// ==========================================
+
+include "./keybindings.kdl"
+include "./windowrules.kdl"
+include "./niri-hardware.kdl"
+include "./spawn-at-startup.kdl"
+
+// ==========================================
+// 2. 键盘与触控板
+// ==========================================
+
+input {
+    keyboard {
+        xkb {
+        }
+        numlock
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+// ==========================================
+// 3. 窗口布局与动画
+// ==========================================
+
+layout {
+    background-color "transparent"
+    gaps 16
+    center-focused-column "never"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        width 2
+        active-color "#d5c4a1"
+        inactive-color "#504945"
+    }
+
+    border {
+        off
+    }
+}
+
+animations {
+    slowdown 0.5
+    // off
+}

@@ -3,8 +3,7 @@
 # =============================================================================
 #
 # 文件用途:
-#   定义主力机 crimson 的专属硬件扫描引入、UEFI 引导加载、网络与代理、
-#   外设、桌面软件以及系统状态基线。
+#   引入本机硬件配置，保留无线网络、代理、电源策略和系统状态基线。
 #
 # 系统定位:
 #   位于 hosts/iris-crimson/，由 outputs/x86_64-linux/src/iris-crimson.nix
@@ -13,9 +12,6 @@
 # =============================================================================
 
 {
-  config,
-  myvars,
-  lib,
   pkgs,
   ...
 }:
@@ -26,7 +22,7 @@ let
 in
 {
   # ==========================================
-  # 1. 硬件扫描与系统引导
+  # 1. 硬件扫描与显卡配置
   # ==========================================
 
   imports = [
@@ -39,7 +35,7 @@ in
   ];
 
   # ==========================================
-  # 2. 网络连接、代理与本地化
+  # 2. 网络连接与代理
   # ==========================================
 
   networking = {
@@ -57,52 +53,16 @@ in
   };
 
   # ==========================================
-  # 3. 硬件外设与桌面环境（后续可继续拆入 modules/nixos/）
+  # 3. 本机电源策略与控制台工具
   # ==========================================
 
-  # --- 蓝牙服务 ---
-  hardware.bluetooth = {
-    # 启用 BlueZ 蓝牙协议栈支持（配合 bluetui 管理设备）
-    enable = true;
-    # 开机自动开启蓝牙适配器电源
-    powerOnBoot = true;
-  };
-
-  # --- 音频服务（PipeWire） ---
-  # 禁用传统 PulseAudio 服务（避免与 PipeWire 冲突）
-  services.pulseaudio.enable = false;
-  # 启用实时调度权限（降低音频延迟并防止爆音）
-  security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
-
-  # --- 电源模式管理 ---
   # 启用电源配置守护进程（提供 powerprofilesctl 切换省电/平衡/性能三档）
   services.power-profiles-daemon.enable = true;
 
-  # --- 桌面与外设专属软件包集 ---
+  # 未进入图形会话时也能管理本机无线网络和蓝牙。
   environment.systemPackages = with pkgs; [
-    # 终端交互管理工具（无线网络与蓝牙 TUI）
     impala
     bluetui
-
-    # Niri 桌面套件与浏览器（终端、启动器、状态栏、通知、壁纸与浏览器）
-    fuzzel
-    waybar
-    mako
-    awww
-    qutebrowser
-
-    # 图像查看、视频播放与本地音乐生态（MPD 守护、终端客户端与控制工具）
-    imv
-    mpv
-    mpd
-    ncmpcpp
-    mpc
   ];
 
   # ==========================================

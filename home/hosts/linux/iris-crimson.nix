@@ -7,8 +7,18 @@
 #
 # =============================================================================
 
+{ config, ... }:
+let
+  mkSymlink = config.lib.file.mkOutOfStoreSymlink;
+in
 {
   imports = [
     ../../linux/gui.nix
   ];
+
+  modules.desktop.niri.enable = true;
+
+  # 将当前主机的显示输出配置与公共 KDL 一起部署到 ~/.config/niri/。
+  xdg.configFile."niri/niri-hardware.kdl".source =
+    mkSymlink "${config.home.homeDirectory}/iris-nix/hosts/iris-crimson/niri-hardware.kdl";
 }

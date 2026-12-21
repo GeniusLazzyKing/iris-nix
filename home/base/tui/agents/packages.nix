@@ -26,6 +26,45 @@ let
   # --- 提取当前设备 CPU 架构对应的预编译 Agent 软件包集合 ---
   # pkgs.stdenv.hostPlatform.system 会自动求值为 "x86_64-linux" 等目标架构
   agentPackages = llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  # 将上游 OpenCode V2 的 opencode2 可执行文件链接为常用命令 opencode。
+  opencode = pkgs.linkFarm "opencode" [
+    {
+      name = "bin/opencode";
+      path = "${agentPackages.opencode2}/bin/opencode2";
+    }
+  ];
+
+  # 仓库专用会话，按需打开三个终端，保留 Herdr 的个人默认配置。
+  deskConfig = pkgs.writeText "iris-desk.toml" ''
+    onboarding = false
+
+    [theme]
+    name = "gruvbox"
+
+    [[keys.command]]
+    key = "prefix+alt+c"
+    type = "pane"
+    command = "cd ~/iris-nix && exec codex"
+
+    [[keys.command]]
+    key = "prefix+alt+o"
+    type = "pane"
+    command = "cd ~/iris-nix && exec opencode"
+
+    [[keys.command]]
+    key = "prefix+alt+a"
+    type = "pane"
+    command = "cd ~/iris-nix && exec agy"
+  '';
+  desk = pkgs.writeShellApplication {
+    name = "iris-desk";
+    runtimeInputs = [ pkgs.herdr ];
+    text = ''
+      cd "$HOME/iris-nix"
+      export HERDR_CONFIG_PATH=${deskConfig}
+      exec herdr --session iris-nix
+    '';
+  };
 in
 {
   # ==========================================
@@ -33,7 +72,10 @@ in
   # ==========================================
 
   home.packages = [
+    pkgs.herdr
+    desk
     agentPackages.codex
+    opencode
     # --- Google Antigravity 纯终端 TUI 客户端（安装后执行命令为 agy） ---
     agentPackages.antigravity-cli
   ];
