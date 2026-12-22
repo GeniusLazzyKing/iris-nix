@@ -91,6 +91,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # --- 游戏启动器共享的 Nixpak 沙箱 ---
+    nixpak = {
+      url = "github:nixpak/nixpak";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # --- 多机与虚拟机批量部署工具（colmena） ---
     # 用来从主力机一键向局域网服务器和各台虚拟机同步推送配置
     colmena = {

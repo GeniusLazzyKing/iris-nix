@@ -16,12 +16,14 @@ let
         "secrets/nixos.nix"
         "modules/nixos/desktop.nix"
         "hosts/iris-${name}"
+        "hardening/nixpaks"
       ])
       ++ [
         {
           modules.desktop.fonts.enable = true;
           modules.secrets.desktop.enable = true;
           modules.secrets.preservation.enable = true;
+          modules.desktop.gaming.enable = true;
         }
       ];
     home-modules = map mylib.relativeToRoot [
