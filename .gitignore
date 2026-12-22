@@ -20,8 +20,15 @@ id_ed25519
 id_rsa
 password-hash
 sunshine_state.json
+*.age
+*.agekey
+*.age-key
+iris-age.key
+iris-recovery.pub
+/iris-secrets/
+/secrets/recipients/
+**/sources.yaml
 /.config/mihomo/
-/modules/nixos/desktop/networking/mihomo/sources.yaml
 /modules/nixos/desktop/networking/mihomo/config.yaml
 /modules/nixos/desktop/networking/mihomo/providers/
 /modules/nixos/desktop/networking/mihomo/snapshots/

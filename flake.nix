@@ -56,6 +56,19 @@
     # 2.3 模块组织、用户配置与多机部署工具
     # ------------------------------------------
 
+    # 服务密钥沿用上游 agenix 模块。命令行工具 ragenix 来自本仓库锁定的 nixpkgs。
+    agenix = {
+      url = "github:ryantm/agenix/0.18.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
+    # 新克隆默认不需要私库权限。私有构建只传入指定版本的服务密文。
+    mysecrets = {
+      url = "path:./secrets/empty";
+      flake = false;
+    };
+
     # --- iris-uv 与离线安装器共用相同版本的分区和持久化模块 ---
     preservation.url = "github:nix-community/preservation";
     disko = {

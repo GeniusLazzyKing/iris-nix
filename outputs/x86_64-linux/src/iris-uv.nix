@@ -13,10 +13,17 @@ let
   base-modules = {
     nixos-modules =
       (map mylib.relativeToRoot [
+        "secrets/nixos.nix"
         "modules/nixos/desktop.nix"
         "hosts/iris-${name}"
       ])
-      ++ [ { modules.desktop.fonts.enable = true; } ];
+      ++ [
+        {
+          modules.desktop.fonts.enable = true;
+          modules.secrets.desktop.enable = true;
+          modules.secrets.preservation.enable = true;
+        }
+      ];
     home-modules = map mylib.relativeToRoot [
       "home/hosts/linux/iris-${name}.nix"
     ];

@@ -36,6 +36,7 @@ let
     # --- 系统级模块清单（NixOS） ---
     nixos-modules =
       (map mylib.relativeToRoot [
+        "secrets/nixos.nix"
         "modules/nixos/desktop.nix"
         "hosts/iris-${name}"
       ])
@@ -43,6 +44,7 @@ let
         {
           # 主力机开启桌面与防豆腐块字体套件（未来的无头小服务器不写这行即保持关闭）
           modules.desktop.fonts.enable = true;
+          modules.secrets.desktop.enable = true;
           # 原生 TUN 和本地面板，私有订阅保留在用户目录。
           modules.networking.mihomo.enable = true;
         }
