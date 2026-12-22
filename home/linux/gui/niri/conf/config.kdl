@@ -38,9 +38,17 @@ input {
 // 3. 窗口布局与动画
 // ==========================================
 
+// 两台主机共用命名工作区。Waybar 按名称显示图标，显示输出由各主机配置。
+workspace "1terminal"
+workspace "2browser"
+workspace "3chat"
+workspace "4entertainment"
+workspace "0other"
+
 layout {
     background-color "transparent"
-    gaps 16
+    // 窗口间距和下方聚焦框同宽。
+    gaps 2
     center-focused-column "never"
 
     preset-column-widths {

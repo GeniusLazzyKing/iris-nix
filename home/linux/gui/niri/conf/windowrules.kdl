@@ -2,7 +2,7 @@
 // I.R.I.S NIRI — 概览图层与窗口规则
 // =============================================================================
 //
-// 在概览中显示 awww 壁纸，保留终端与画中画的窗口规则。
+// 在概览中保留壁纸，按应用分配工作区并单独处理浮窗。
 //
 // =============================================================================
 
@@ -19,4 +19,66 @@ window-rule {
 window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     open-floating true
+}
+
+// 先给普通窗口指定默认去处，再用后面的规则覆盖。工具浮窗留在当前工作区。
+window-rule {
+    match app-id=".+"
+    exclude app-id="^iris-(bluetui|network)$"
+    exclude app-id="(?i)^(xdg-desktop-portal.*|org[.]freedesktop[.](impl[.])?portal[.].*)$"
+    exclude title="^Picture-in-Picture$"
+    open-on-workspace "0other"
+}
+
+window-rule {
+    match app-id="^iris-(bluetui|network)$"
+    open-floating true
+    default-column-width { fixed 900; }
+    default-window-height { fixed 560; }
+}
+
+window-rule {
+    match app-id="(?i)^(kitty|com[.]mitchellh[.]ghostty|org[.]wezfurlong[.]wezterm)$"
+    open-on-workspace "1terminal"
+}
+
+window-rule {
+    match app-id="(?i)^(org[.]mozilla[.])?firefox$"
+    match app-id="(?i)^(google-chrome(-stable)?|chromium(-browser)?|org[.]chromium[.]Chromium)$"
+    match app-id="(?i)^(org[.]qutebrowser[.])?qutebrowser$"
+    exclude title="^Picture-in-Picture$"
+    open-on-workspace "2browser"
+}
+
+window-rule {
+    match app-id="(?i)^(org[.]telegram[.]desktop|telegram-desktop)$"
+    match app-id="(?i)^(com[.]tencent[.])?(qq|wechat|weixin)$"
+    match title="^Telegram"
+    open-on-workspace "3chat"
+}
+
+// 只给有数字游戏 ID 的窗口设定启动全屏，Steam 主界面正常平铺。
+window-rule {
+    match app-id="^steam$"
+    open-on-workspace "4entertainment"
+}
+
+// 好友列表与聊天面板使用 Steam 自己的窗口尺寸。
+window-rule {
+    match app-id="^steam$" title="(?i)^(Steam - )?(Friends( List| & Chat| and Chat)?|好友(列表|[与和與]聊天)?|好友 & 聊天)( - Steam)?$"
+    open-floating true
+}
+
+window-rule {
+    match app-id="^steam_app_[0-9]+$"
+    open-on-workspace "4entertainment"
+    open-fullscreen true
+}
+
+window-rule {
+    match app-id="^(steam_app_default|heroic|mpv)$"
+    match app-id="(?i)^(com[.]moonlight_stream[.])?moonlight(-qt)?$"
+    match app-id="^moe[.]launcher"
+    match app-id="(?i)[.]exe$"
+    open-on-workspace "4entertainment"
 }
