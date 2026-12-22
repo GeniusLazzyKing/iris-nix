@@ -56,6 +56,13 @@
     # 2.3 模块组织、用户配置与多机部署工具
     # ------------------------------------------
 
+    # --- iris-uv 与离线安装器共用相同版本的分区和持久化模块 ---
+    preservation.url = "github:nix-community/preservation";
+    disko = {
+      url = "github:nix-community/disko/v1.13.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # --- 提交前检查（Git hooks） ---
     # 与系统共用 nixpkgs，检查规则集中在 outputs/default.nix。
     pre-commit-hooks = {
