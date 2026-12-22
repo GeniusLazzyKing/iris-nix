@@ -1,2 +1,27 @@
-# 由 git-hooks.nix 在进入开发环境时生成。
+# Nix 构建链接、安装镜像和开发环境生成的文件
+result
+result-*
+*.iso
+.direnv/
 .pre-commit-config.yaml
+
+# 安装器测试产生的缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# 私有输入和本机状态。两个 flake.lock 和 sources.example.yaml 随仓库保存。
+.env
+.env.*
+!.env.example
+.ssh/
+id_ed25519
+id_rsa
+password-hash
+sunshine_state.json
+/.config/mihomo/
+/modules/nixos/desktop/networking/mihomo/sources.yaml
+/modules/nixos/desktop/networking/mihomo/config.yaml
+/modules/nixos/desktop/networking/mihomo/providers/
+/modules/nixos/desktop/networking/mihomo/snapshots/

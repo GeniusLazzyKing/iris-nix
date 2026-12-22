@@ -1,28 +1,30 @@
 # 仓库智能体指南
 
-本仓库用 NixOS 和 Home Manager 管理 ThinkPad T430（`crimson`）。三位智能体统一用中文交流。
+本仓库用 NixOS 和 Home Manager 管理 ThinkPad
+T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文交流。
 
 开工前先告诉用户准备怎么做、谁负责、预计改哪些文件、可能影响什么、如何验证。只读核对后，动手前给出[参考仓库](https://github.com/ryan4yin/nix-config)的对应文件、现有方案、本机差异及保留理由。范围变化时先说明。用户要求先讨论时只做只读分析。
 
 ## 改动放在哪里
 
-- `flake.nix` 定义输入，`outputs/default.nix` 汇总输出，`outputs/x86_64-linux/src/iris-crimson.nix`
-  组装本机系统。
+- `flake.nix` 定义输入，`outputs/default.nix` 汇总输出，`outputs/x86_64-linux/src/` 下的
+  `iris-crimson.nix` 和 `iris-uv.nix` 分别组装两台主机。
 - `modules/` 放系统模块，`home/` 放 Home Manager 模块，`lib/nixosSystem.nix` 将两者接入同一套配置。
-- `hosts/iris-crimson/` 放本机硬件和系统设置，`home/hosts/linux/iris-crimson.nix`
-  启用用户模块。可复用逻辑放回公共模块。
+- `hosts/iris-crimson/` 和 `hosts/iris-uv/` 放各自的硬件和系统设置，`home/hosts/linux/`
+  下的同名文件启用用户模块。可复用逻辑放回公共模块。
 - `vars/` 和 `lib/` 提供共享变量与函数。优先复用 `myvars`、`mylib.relativeToRoot`。已有
   `mylib.scanPaths ./.` 的目录不要重复导入或放临时子目录。
 - Niri 公共配置放在 `home/linux/gui/niri/conf/`，显示器配置单独放在
-  `hosts/iris-crimson/niri-hardware.kdl`。这些文件会热加载，修改前先看下文的命令风险。
+  对应主机目录的 `niri-hardware.kdl`。这些文件会热加载，修改前先看下文的命令风险。
 - 三个客户端和 Herdr 的软件包及工位入口由 `home/base/tui/agents/packages.nix` 管理。
 
 ## 命令与平台
 
 - 在 `~/iris-nix` 先运行 `git status -sb` 和
   `git diff --stat`，再检查相关差异与未跟踪文件。保留已有改动。
-- 本机平台为 `x86_64-linux`，主机名为 `crimson`，Flake 输出为
-  `crimson-niri`。本仓库没有上游的 Justfile，按需用 `nix develop` 进入开发环境。
+- 两台主机均为 `x86_64-linux`。主机 `crimson` 的 Flake 输出为 `crimson-niri`，
+  `iris-uv` 的输出为 `uv-niri`。根目录 Justfile 提供 mihomo-gen，安装镜像见
+  [安装器](./nixos-installer/README.md)。按需用 `nix develop` 进入开发环境。
 - Home Manager 激活工位配置后，用 `iris-desk` 进入 Herdr 的 `iris-nix`
   会话。缺少面板时，先按 Ctrl+B，再按 Alt+C、Alt+O 或 Alt+A 分别启动 Codex、OpenCode 或 agy。Ctrl+B 后按 Q 仅分离会话。
 
@@ -86,7 +88,12 @@
 
 ## 更多背景
 
+- [Git 版本管理与恢复验证](./docs/git.md)
 - [Nix 语法与命令速查](./docs/nix-notes.md)
 - [本机系统入口](./outputs/x86_64-linux/src/iris-crimson.nix)、[用户入口](./home/hosts/linux/iris-crimson.nix)、[工位配置](./home/base/tui/agents/packages.nix)
-- 阶段结束时简短更新本条。第 45 代已激活配置 `30932a4`。系统构建、提交前检查、Home
-  Manager 激活和 Niri 校验通过，已核对 iris-desk、Herdr 和 10 个迁移程序的用户路径。桌面交互待实测。
+- 阶段结束时简短更新本条。两台主机和离线安装器的恢复检查见上方 Git 指南。
+  crimson 第 46 代的 Mihomo、TUN 和联网已实测。iris-uv 第 2 代冷启动已验证
+  RTX 5090、Niri、SSH 持久挂载与公钥登录、`/data` 和 32 GiB 交换。MT7927 已开启，未测试配对。
+  第 4 代 `uv-niri` 已切回 Nix 管理的 Sunshine，NVENC 探测通过。用户已确认 Moonlight 配对，
+  T430 可访问串流入口，切回后尚未验证实际串流。请勿从 Fuzzel 另启 Sunshine，以免绕过 Nix 配置。
+  两盘不加密，重启按清单保留个人文件，正式重装重置两盘。T430 统一管理各节点的权限方案待定。
