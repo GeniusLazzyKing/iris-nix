@@ -44,13 +44,10 @@ in
 
     # 启用纯 iwd 无线守护进程（配合 impala 管理网络连接）
     wireless.iwd.enable = true;
-
-    # 系统级默认 HTTP/HTTPS 代理与直连白名单
-    proxy = {
-      default = "http://192.168.1.47:7900";
-      noProxy = "127.0.0.1,localhost,internal.domain";
-    };
   };
+
+  # iwd 负责接入无线网络。跟随 Mihomo 的生命周期接管和恢复 DNS。
+  modules.networking.mihomo.resolvedIntegration = true;
 
   # ==========================================
   # 3. 本机电源策略与控制台工具
