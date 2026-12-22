@@ -1,7 +1,7 @@
 # 用 Git 保存和验证 IRIS 配置
 
 在 T430 的 `~/iris-nix` 维护配置。5090 当前使用同步过去的文件副本，不含 Git 历史。
-需要在其他机器恢复时，使用已推送并验证过的提交。Niri 热加载依赖 `~/iris-nix` 路径。
+需要在其他机器恢复时，使用已推送并验证过的提交。Niri 和 Waybar 都从 `~/iris-nix` 链接配置。
 
 ## 哪些文件要保存
 
@@ -10,6 +10,30 @@
 - Mihomo 仅保存生成器、策略和 `sources.example.yaml`。私有订阅、生成的配置、SSH 私钥、
   登录密码和 Sunshine 配对数据保存在仓库之外，单独备份。
 - `result` 链接和 ISO 可重新构建。正式重装 5090 会重建两块盘，先把个人资料和私有配置备份到其他设备。
+
+## 恢复 Niri 和 Waybar
+
+两台桌面都从 `~/iris-nix/home/linux/gui/niri/conf/` 加载工作区、窗口规则和快捷键。
+显示输出单独放在 `hosts/<主机目录>/niri-hardware.kdl`。先把仓库放到上述位置，再激活系统。
+在正在使用的桌面上更新 KDL 时，先用临时副本执行 `niri validate -c <副本入口>`。
+
+Home Manager 把 `~/.config/waybar` 链接到 `home/linux/gui/waybar/conf/`，由 Niri 启动一次。
+首次迁移前，用 `ls -ld ~/.config/waybar` 检查旧配置。若仍指向手动部署的 Mechabar，
+先把旧链接移到备份目录并保留它指向的文件，避免 Home Manager 遇到同名链接时中断激活。
+
+按 `Super+1/2/3/4/0`
+分别进入终端、浏览器、通讯、娱乐和其他工作区。Moonlight 和 Steam 进入娱乐工作区。
+网络和蓝牙工具在当前工作区浮动。Steam 好友列表浮动，带数字游戏 ID 的 Steam 游戏自动全屏，
+可用 `Super+Shift+F` 切换。
+
+这里保留了
+[Mechabar](https://github.com/sejjy/mechabar/tree/bb6658e508065c1def5ebf640e600431df07af2e)
+的模块和脚本结构，许可见 [MIT 原文](../home/linux/gui/waybar/LICENSE)。
+恢复时不需要另外克隆上游。修改模块后可用 `pkill -USR2 -u "$USER" -x waybar` 重载当前用户的状态栏。
+
+两台桌面均用 iwd 和 impala。安装后文本系统仍用 NetworkManager。
+首次从文本系统切换到桌面时，建议接网线并确认有本机登录方式。原来的 Wi-Fi 配置不会自动导入 iwd。
+无线连接可从状态栏打开 impala 配置，凭据留在本机。5090 重启时保留 `/var/lib/iwd`。
 
 ## 提交前检查
 

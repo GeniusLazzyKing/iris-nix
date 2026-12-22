@@ -105,4 +105,7 @@ T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文�
   第 5 代已启用 [Nixpak 游戏环境](./docs/gaming.md)，Steam 和《白银之城》国服启动器窗口已验证。
   首次部署的旧会话临时使用 XWayland，重新登录后由 Niri 接管。游戏本体尚未实测。
   第 6 代已启用桌面共用的 `bluetui`，已验证终端命令和蓝牙供电状态。
+  crimson 第 47 代和 iris-uv 第 7 代共用 Niri 工作区、Waybar 和 iwd，恢复步骤见
+  [Git 指南](./docs/git.md)。
+  两台已核对桌面链接和服务。iris-uv 的有线 DHCP、DNS 和 SSH 已验证，未测试无线关联。
   两盘不加密，重启按清单保留个人文件，正式重装重置两盘。T430 统一管理各节点的权限方案待定。
