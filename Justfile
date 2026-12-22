@@ -3,6 +3,17 @@ set shell := ["nu", "-c"]
 default:
     @just --list
 
+# 单独同步订阅。恢复不会重启服务，也不会覆盖不同的本地文件。
+[linux]
+[group('services')]
+mihomo-backup:
+  nix run --no-update-lock-file .#secrets -- backup
+
+[linux]
+[group('services')]
+mihomo-restore:
+  nix run --no-update-lock-file .#secrets -- restore
+
 # Render the mihomo config from this repo and validate it with the live core.
 [linux]
 [group('services')]

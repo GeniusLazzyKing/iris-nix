@@ -131,6 +131,11 @@ in
   # 直接交出上方自动收集并汇总好的全部 NixOS 主机配置
   inherit nixosConfigurations;
 
+  # 在新装系统上也能直接用 nix run .#secrets，不依赖系统已完成切换。
+  packages = forAllSystems (system: {
+    secrets = nixpkgs.legacyPackages.${system}.callPackage ../secrets/package.nix { };
+  });
+
   # 后续接上 macOS 后放开下方一行：
   # darwinConfigurations = lib.attrsets.mergeAttrsList (
   #   map (it: it.darwinConfigurations or { }) (builtins.attrValues darwinSystems)
