@@ -13,16 +13,12 @@
     ./preservation.nix
   ];
 
-  networking = {
-    hostName = "iris-uv";
-    networkmanager.enable = true;
-  };
+  networking.hostName = "iris-uv";
 
   # 根目录在重启时重建，沿用安装时写入持久盘的密码散列。
   users.mutableUsers = false;
   users.users.${myvars.username} = {
     hashedPasswordFile = "/persistent/etc/iris-uv/password-hash";
-    extraGroups = [ "networkmanager" ];
   };
   services.openssh.settings = {
     PasswordAuthentication = false;

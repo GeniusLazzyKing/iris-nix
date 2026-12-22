@@ -11,11 +11,6 @@
 #
 # =============================================================================
 
-{
-  pkgs,
-  ...
-}:
-
 let
   # --- 备料区：定义本机主机名 ---
   hostName = "crimson";
@@ -38,26 +33,17 @@ in
   # 2. 网络连接与代理
   # ==========================================
 
-  networking = {
-    # 同名照搬上方备料区定义的主机名 "crimson"
-    inherit hostName;
-
-    # 启用纯 iwd 无线守护进程（配合 impala 管理网络连接）
-    wireless.iwd.enable = true;
-  };
+  networking = { inherit hostName; };
 
   # iwd 负责接入无线网络。跟随 Mihomo 的生命周期接管和恢复 DNS。
   modules.networking.mihomo.resolvedIntegration = true;
 
   # ==========================================
-  # 3. 本机电源策略与控制台工具
+  # 3. 本机电源策略
   # ==========================================
 
   # 启用电源配置守护进程（提供 powerprofilesctl 切换省电/平衡/性能三档）
   services.power-profiles-daemon.enable = true;
-
-  # 在终端和 TTY 中管理本机无线网络。
-  environment.systemPackages = [ pkgs.impala ];
 
   # ==========================================
   # 4. 系统状态基线
