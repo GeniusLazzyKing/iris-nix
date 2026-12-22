@@ -56,6 +56,9 @@ T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文�
 
 登录时提醒用户并弹出本机 Kitty 登录窗口，由用户输入凭据。不要读取、转发或提交凭据。只向协作者提供必要的脱敏内容。权限受限时说明具体操作和原因，不代答授权或全局放行。
 
+密钥工具及说明见 [secrets/README.md](./secrets/README.md)。服务密钥和 Mihomo 订阅密文保存在独立私库
+`~/codes/iris-secrets`，公开仓库只保存代码。测试一律用临时身份和虚构数据。
+
 ## 临时解决方案
 
 临时兼容措施要写明原因、适用范围和移除条件。当前 OpenCode V2 用 `pkgs.linkFarm` 将 `opencode2`
@@ -92,6 +95,9 @@ T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文�
 - [Nix 语法与命令速查](./docs/nix-notes.md)
 - [本机系统入口](./outputs/x86_64-linux/src/iris-crimson.nix)、[用户入口](./home/hosts/linux/iris-crimson.nix)、[工位配置](./home/base/tui/agents/packages.nix)
 - 阶段结束时简短更新本条。两台主机和离线安装器的恢复检查见上方 Git 指南。
+  两套公开系统均使用 `secrets/empty/` 作为默认密钥输入，验证新克隆时无需取回私库。
+  crimson 的 Mihomo 私有源已加密备份到独立私库，管理员和离线恢复密钥均已通过解密比对。
+  恢复时按 [密钥说明](./secrets/README.md) 使用带口令的身份文件，无需重新初始化。
   crimson 第 46 代的 Mihomo、TUN 和联网已实测。iris-uv 第 2 代冷启动已验证
   RTX 5090、Niri、SSH 持久挂载与公钥登录、`/data` 和 32 GiB 交换。MT7927 已开启，未测试配对。
   第 4 代 `uv-niri` 已切回 Nix 管理的 Sunshine，NVENC 探测通过。用户已确认 Moonlight 配对，

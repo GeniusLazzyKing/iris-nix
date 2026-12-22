@@ -1,5 +1,8 @@
 # T430 本机代理
 
+私有源的备份与换机恢复见[密钥与订阅](../../../../../secrets/README.md)。在仓库根目录运行
+`just mihomo-backup` 加密备份，`just mihomo-restore` 恢复已有备份。恢复后仍需重新生成配置。
+
 沿用
 [参考仓库的 Mihomo 模块](https://github.com/ryan4yin/nix-config/tree/43ff25c795ab756587ece6133704e50ce1377355/modules/nixos/desktop/networking/mihomo)，见
 [MIT 许可](../../../../../docs/ryan4yin-LICENSE.txt)。本机仅使用 Linux 原生核心、TUN、systemd-resolved 和本地面板，未启用局域网网关。
