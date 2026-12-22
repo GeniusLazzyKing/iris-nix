@@ -1,0 +1,14 @@
+{
+  "niri/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1terminal": "",
+      "2browser": "",
+      "3chat": "󰭹",
+      "4entertainment": "",
+      "0other": "󰀻",
+    },
+    "ignore-workspaces": ["^[0-9]+$"],
+    "disable-click": false,
+  },
+}

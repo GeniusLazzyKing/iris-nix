@@ -10,7 +10,6 @@
 {
   home.packages = with pkgs; [
     fuzzel
-    waybar
     mako
     awww
   ];

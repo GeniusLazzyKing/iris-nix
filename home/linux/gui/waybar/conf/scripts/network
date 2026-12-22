@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# 两台桌面使用 iwd。旧版 iris-uv 仍运行 NetworkManager，回退到旧系统时也能连接。
+# 两台都不再需要回退到 NetworkManager 后可移除 nmtui 分支。
+if command -v impala >/dev/null 2>&1; then
+    exec kitty --class iris-network -e impala
+fi
+exec kitty --class iris-network -e nmtui

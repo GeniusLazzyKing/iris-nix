@@ -1,0 +1,50 @@
+{
+  "mode": "dock",
+  "position": "top",
+  "layer": "top",
+  "width": 0,
+  "height": 0,
+  "margin": 0,
+  "spacing": 0,
+  "fixed-center": true,
+  "reload_style_on_change": true,
+
+  "include": [
+    "~/.config/waybar/modules/custom/*.jsonc",
+    "~/.config/waybar/modules/optional/tray.jsonc",
+    "~/.config/waybar/modules/*.jsonc",
+  ],
+
+  "modules-left": ["niri/workspaces", "niri/window"],
+
+  "modules-center": [
+    "custom/left#bg_2",
+    "pulseaudio#output",
+
+    "custom/left#bg_3",
+    "network",
+    "bluetooth",
+    "custom/left_inverse#bg_3",
+
+    "custom/left#accent",
+    "custom/distro",
+    "custom/right#accent",
+
+    "custom/right_inverse#bg_3",
+    "clock#time",
+    "custom/right#bg_3",
+
+    "pulseaudio#input",
+    "custom/right#bg_2",
+  ],
+
+  "modules-right": [
+    "mpris",
+
+    "custom/left#bg_1",
+    "tray",
+    "custom/left_inverse#bg_1",
+
+    "custom/power",
+  ],
+}

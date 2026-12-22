@@ -1,0 +1,11 @@
+/* I.R.I.S BAR — Gruvbox Dark */
+@define-color m_fg       #ebdbb2;
+@define-color m_accent   @m_fg;
+@define-color m_bg_0     #1d2021;
+@define-color m_bg_1     #282828;
+@define-color m_bg_2     #3c3836;
+@define-color m_bg_3     #504945;
+@define-color m_border   #928374;
+@define-color m_shadow   alpha(#1d2021, 0.90);
+@define-color m_bg_alt   #3c3836;
+@define-color m_fg_alt   #d5c4a1;

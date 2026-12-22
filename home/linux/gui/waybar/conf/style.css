@@ -1,0 +1,239 @@
+@import "themes/gruvbox-dark.css";
+
+* {
+  font-family: "GoogleSansCode Nerd Font", "Maple Mono NF CN", monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: @m_fg;
+}
+
+/* 只保留模块色块，整条状态栏透出壁纸。 */
+window#waybar,
+window#waybar > box {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+window#waybar > box {
+  margin: 3px 0;
+}
+
+#mpris,
+#custom-power {
+  text-shadow: 0 1px 2px @m_shadow;
+}
+
+.module {
+  margin-bottom: -1px; /* Vertically align modules */
+}
+
+button {
+  border: none;
+  border-radius: 16px;
+  padding: 0 10px;
+  min-width: 16px;
+  min-height: 24px;
+}
+button:hover {
+  background-color: @m_bg_alt;
+  background-image: none;
+  color: @m_fg_alt;
+}
+
+tooltip {
+  border: 2px solid @m_border;
+  border-radius: 0;
+  background-color: @m_bg_0;
+}
+tooltip box {
+  margin: -4px;
+  padding: 0 6px;
+}
+
+menu {
+  border: 2px solid @m_border;
+  border-radius: 0;
+  background-color: @m_bg_0;
+}
+menu menuitem {
+  margin: 0 2px;
+}
+menu menuitem:hover {
+  background-color: @m_bg_alt;
+}
+menu separator {
+  margin: 0 2px;
+  background-color: @m_bg_alt;
+}
+
+/* 失焦时 Niri 只隐藏标题标签，因此把箭头画在标签上。边缘与底色重叠 2px，避免缩放时露缝。 */
+.modules-left #workspaces,
+.modules-left #window label {
+  border-right: 10px solid transparent;
+  background-color: transparent;
+  background-image: linear-gradient(@m_bg_1, @m_bg_1), url("assets/left-cap.svg");
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  background-size:
+    100% 100%,
+    12px 100%;
+  background-position:
+    left center,
+    right center;
+  background-repeat: no-repeat;
+}
+.modules-left #workspaces {
+  padding: 0 4px;
+}
+.modules-left #workspaces button {
+  background: transparent;
+  box-shadow: none;
+}
+.modules-left #workspaces button:hover {
+  background-color: alpha(@m_fg, 0.1);
+}
+.modules-left #workspaces button label {
+  color: #c5b69d;
+}
+.modules-left #workspaces button.active label,
+.modules-left #workspaces button.focused label {
+  font-size: 18.75px;
+  color: #fbf1c7;
+}
+.modules-left #window label {
+  margin-left: -10px;
+  border-left: 10px solid transparent;
+  padding: 0 9px;
+  background-image:
+    linear-gradient(@m_bg_2, @m_bg_2), url("assets/title-cap.svg"), url("assets/left-notch.svg");
+  background-origin: padding-box, border-box, border-box;
+  background-clip: padding-box, border-box, border-box;
+  background-size:
+    100% 100%,
+    12px 100%,
+    12px 100%;
+  background-position:
+    center,
+    right center,
+    left center;
+  color: #fbf1c7;
+}
+
+/* 中间模块 */
+
+#custom-distro {
+  min-width: 34px;
+  padding: 0;
+  background-color: @m_accent;
+  background-image: url("assets/iris-prism.svg");
+  background-size: 20px 20px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* 棱镜两边等宽，音量数字各占三位。 */
+.modules-center #pulseaudio {
+  font-family: "Maple Mono NF CN", monospace;
+  min-width: 74px;
+  padding: 0;
+  background-color: @m_bg_2;
+}
+#clock.time {
+  font-family: "Maple Mono NF CN", monospace;
+  min-width: 72px;
+  padding: 0;
+  background-color: @m_bg_3;
+}
+#network,
+#bluetooth {
+  min-width: 36px;
+  padding: 0;
+  background-color: @m_bg_3;
+}
+#network:hover,
+#bluetooth:hover,
+#clock.time:hover {
+  color: @m_fg_alt;
+}
+/* 右侧模块 */
+
+#mpris {
+  padding: 0 12px;
+}
+#mpris:hover,
+#mpris.paused {
+  color: @m_fg_alt;
+}
+
+#pulseaudio:hover,
+#pulseaudio.output.muted,
+#pulseaudio.input.source-muted {
+  color: @m_fg_alt;
+}
+
+/* 音量和系统托盘分别沿用过渡灰，两端的箭头跟随模块。 */
+#tray {
+  background-color: @m_bg_2;
+  padding: 0 7px;
+}
+.modules-right #custom-left.bg_1,
+.modules-right #custom-left_inverse.bg_1 {
+  color: @m_bg_2;
+}
+.modules-right #custom-left_inverse.bg_1 {
+  background-color: @m_bg_1;
+}
+#custom-power {
+  font-family: "Maple Mono NF CN", monospace;
+  font-size: 16px;
+  padding: 0 14px;
+  background-color: @m_bg_1;
+  color: #fbf1c7;
+}
+box:hover > #custom-power,
+#custom-power:hover {
+  color: @m_accent;
+}
+
+/* 箭头分隔符 */
+
+#custom-left,
+#custom-right,
+#custom-left_inverse,
+#custom-right_inverse {
+  font-size: 19.5px;
+}
+
+#custom-left.accent,
+#custom-right.accent {
+  color: @m_accent;
+}
+#custom-left.bg_1,
+#custom-right.bg_1 {
+  color: @m_bg_1;
+}
+#custom-left.bg_2,
+#custom-right.bg_2 {
+  background-color: @m_bg_1;
+  color: @m_bg_2;
+}
+#custom-left.bg_3,
+#custom-right.bg_3 {
+  background-color: @m_bg_2;
+  color: @m_bg_3;
+}
+
+#custom-left_inverse.bg_1 {
+  color: @m_bg_1;
+}
+
+#custom-left_inverse.bg_3,
+#custom-right_inverse.bg_3 {
+  color: @m_bg_3;
+}
+
+/* 音量与麦克风位于中段两端，箭头外侧透出壁纸。 */
+.modules-center #custom-left.bg_2,
+.modules-center #custom-right.bg_2 {
+  background-color: transparent;
+}

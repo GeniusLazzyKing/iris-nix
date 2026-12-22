@@ -1,0 +1,8 @@
+{
+  "tray": {
+    "icons": { "steam": "/etc/profiles/per-user/zzy/share/icons/hicolor/32x32/apps/steam.png" },
+    "icon-size": 16,
+    "spacing": 12,
+    "cursor": true,
+  },
+}
