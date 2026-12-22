@@ -6,6 +6,7 @@
 #
 # =============================================================================
 
+{ pkgs, ... }:
 {
   # 由 PipeWire 提供 ALSA 和 PulseAudio 兼容接口。
   services.pipewire = {
@@ -21,4 +22,7 @@
     enable = true;
     powerOnBoot = true;
   };
+
+  # 在终端和 TTY 中管理蓝牙设备。
+  environment.systemPackages = [ pkgs.bluetui ];
 }

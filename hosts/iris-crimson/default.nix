@@ -56,11 +56,8 @@ in
   # 启用电源配置守护进程（提供 powerprofilesctl 切换省电/平衡/性能三档）
   services.power-profiles-daemon.enable = true;
 
-  # 未进入图形会话时也能管理本机无线网络和蓝牙。
-  environment.systemPackages = with pkgs; [
-    impala
-    bluetui
-  ];
+  # 在终端和 TTY 中管理本机无线网络。
+  environment.systemPackages = [ pkgs.impala ];
 
   # ==========================================
   # 4. 系统状态基线
