@@ -1,0 +1,13 @@
+# List all the just commands
+default:
+    @just --list
+
+# Build the iris-uv host's system closure to check this flake
+[linux]
+test:
+  nix build ".#nixosConfigurations.uv.config.system.build.toplevel" --show-trace --no-link --no-update-lock-file
+
+# Build the offline installation image, without writing a USB drive.
+[linux]
+iso:
+  nix build ".#nixosConfigurations.uv-iso.config.system.build.isoImage" --no-update-lock-file
