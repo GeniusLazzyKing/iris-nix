@@ -102,4 +102,6 @@ T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文�
   RTX 5090、Niri、SSH 持久挂载与公钥登录、`/data` 和 32 GiB 交换。MT7927 已开启，未测试配对。
   第 4 代 `uv-niri` 已切回 Nix 管理的 Sunshine，NVENC 探测通过。用户已确认 Moonlight 配对，
   T430 可访问串流入口，切回后尚未验证实际串流。请勿从 Fuzzel 另启 Sunshine，以免绕过 Nix 配置。
+  第 5 代已启用 [Nixpak 游戏环境](./docs/gaming.md)，Steam 和《白银之城》国服启动器窗口已验证。
+  首次部署的旧会话临时使用 XWayland，重新登录后由 Niri 接管。游戏本体尚未实测。
   两盘不加密，重启按清单保留个人文件，正式重装重置两盘。T430 统一管理各节点的权限方案待定。
