@@ -9,12 +9,15 @@
 | 服务密钥      | 私库 `desktop/*.age`，由 ragenix 编辑。私有系统激活时由 agenix 解密到 `/run/agenix/<名称>`，默认只允许 root 读取。            |
 | Mihomo 私有源 | 私库 `dotfiles/mihomo/sources.yaml.age`，由 age 加密。恢复到 `~/.config/mihomo/sources.yaml` 后在本机生成配置，无需重建系统。 |
 | 管理员身份    | T430 的 `~/.ssh/iris-age.key`，仅供当前用户编辑和备份，独立于 SSH 登录。                                                      |
-| 主机身份      | 使用已有 SSH 主机密钥。crimson 从 `/etc/ssh` 读取，iris-uv 从 `/persistent/etc/ssh` 读取。                                    |
+| 主机身份      | 使用已有 SSH 主机密钥。iris-crimson 从 `/etc/ssh` 读取，iris-uv 从 `/persistent/etc/ssh` 读取。                               |
 | 离线恢复身份  | 只存于你保管的离线介质。丢失电脑后仍可解密已备份的密文。                                                                      |
 
 参考[上游两类文件的划分](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/secrets/README.md#L24-L45)。
 两台桌面共享同一组接收者。每个登记的身份都可独立解密服务密钥和订阅，登记前核对公钥来源。
 这里不授予 SSH 登录、sudo 或节点管理权限。
+
+T430 的系统主机名改为 `iris-crimson` 后，私库仍用 `crimson` 登记收件人，
+构建目标仍为 `crimson-niri`。仅改主机名无需重新登记或重新加密。
 
 ## 用已有的口令加密恢复密钥找回订阅
 
