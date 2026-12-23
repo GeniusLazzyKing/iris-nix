@@ -108,6 +108,16 @@ T430（`iris-crimson`）和台式机（`iris-uv`）。三位智能体统一用�
   crimson 第 47 代和 iris-uv 第 7 代共用 Niri 工作区、Waybar 和 iwd，恢复步骤见
   [Git 指南](./docs/git.md)。
   两台已核对桌面链接和服务。iris-uv 的有线 DHCP、DNS 和 SSH 已验证，未测试无线关联。
-  新配置把 T430 主机名改为 `iris-crimson`，私库收件人仍为 `crimson`。
-  两台的 greetd 和 tuigreet 已构建并通过模拟登录界面检查，尚未切换或实测开机登录。
+  T430 第 48 代已改名为 `iris-crimson`，私库收件人仍为 `crimson`。iris-uv 已切到第 8 代。
+  两台共用 Gruvbox 文字控制台色板和棱镜 tuigreet 登录页，保留手动登录与底部快捷键。
+  系统控制台在 TTY5，登录页在 TTY1，TTY2 可备用。未设置 `useTextGreeter` 或启动状态过滤。
+  iris-crimson 第 53 代（6.18.67）和 iris-uv 第 14 代（7.3.8）已执行 `switch`，保留原有桌面。
+  两台均由 Home Manager 安装[单行应用启动器](./home/linux/gui/base/iris-launcher/)。
+  `Mod+D` 覆盖 Waybar，仅接入应用搜索和启动，两台的开关测试均通过。Fuzzel 保留给电源菜单。
+  两面同色的米色棱镜已部署，未重启，待实机验证新登录页。
+  T430 首次切换时为保留桌面临时屏蔽了 greetd 和 display-manager，重启自动清除。
+  iris-uv 第 12 代已启动修补版 7.3.8，MSFT8000 注册错误消失，两个 ITE8853 均保留。
+  已识别 5090、蓝牙与无线网卡，USB-C 外设待实测。BIOS 升至 2604 后已重新识别 RDSEED。
+  硬件、固件、风扇设置和网络唤醒进度见 [iris-uv 设备档案](./iris/iris-uv.md)。
+  更新内核会停用版本限定的补丁，复查步骤和两套仓库的差异见[参考仓库对照](./docs/reference-differences.md)。
   两盘不加密，重启按清单保留个人文件，正式重装重置两盘。T430 统一管理各节点的权限方案待定。
