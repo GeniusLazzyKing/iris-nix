@@ -11,6 +11,20 @@
   登录密码和 Sunshine 配对数据保存在仓库之外，单独备份。
 - `result` 链接和 ISO 可重新构建。正式重装 5090 会重建两块盘，先把个人资料和私有配置备份到其他设备。
 
+## 恢复桌面登录
+
+T430 的主机名为 `iris-crimson`，构建目标仍是 `crimson-niri`，私库收件人仍是 `crimson`。
+5090 的主机名为 `iris-uv`，构建目标是 `uv-niri`。用旧主机名访问 T430 的客户端需要改用新名称或 IP。
+
+两台桌面从 TTY1 的 I.R.I.S 登录页输入用户名和密码。greetd 启动 tuigreet，
+认证通过后运行 Home Manager 生成的 `~/.wayland-session`，由它启动 `niri-session`。
+重新登录时会先结束同一用户已有的 Niri 会话。5090 的 Sunshine 在 Niri 就绪后才能串流。
+Gruvbox 控制台色板随内核启动参数生效，首次部署后重启进入新系统即可看到完整配色。
+
+若回到登录页，可用 `Ctrl+Alt+F2` 进入备用文字控制台，登录后检查
+`test -x ~/.wayland-session`、`systemctl status greetd home-manager-zzy` 和
+`journalctl --user -b -u niri`。首次部署前若已有手写的 `~/.wayland-session`，先备份到其他位置。
+
 ## 恢复 Niri 和 Waybar
 
 两台桌面都从 `~/iris-nix/home/linux/gui/niri/conf/` 加载工作区、窗口规则和快捷键。

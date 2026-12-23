@@ -1,7 +1,7 @@
 # 仓库智能体指南
 
 本仓库用 NixOS 和 Home Manager 管理 ThinkPad
-T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文交流。
+T430（`iris-crimson`）和台式机（`iris-uv`）。三位智能体统一用中文交流。
 
 开工前先告诉用户准备怎么做、谁负责、预计改哪些文件、可能影响什么、如何验证。只读核对后，动手前给出[参考仓库](https://github.com/ryan4yin/nix-config)的对应文件、现有方案、本机差异及保留理由。范围变化时先说明。用户要求先讨论时只做只读分析。
 
@@ -22,7 +22,7 @@ T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文�
 
 - 在 `~/iris-nix` 先运行 `git status -sb` 和
   `git diff --stat`，再检查相关差异与未跟踪文件。保留已有改动。
-- 两台主机均为 `x86_64-linux`。主机 `crimson` 的 Flake 输出为 `crimson-niri`，
+- 两台主机均为 `x86_64-linux`。主机 `iris-crimson` 的 Flake 输出为 `crimson-niri`，
   `iris-uv` 的输出为 `uv-niri`。根目录 Justfile 提供 mihomo-gen，安装镜像见
   [安装器](./nixos-installer/README.md)。按需用 `nix develop` 进入开发环境。
 - Home Manager 激活工位配置后，用 `iris-desk` 进入 Herdr 的 `iris-nix`
@@ -108,4 +108,6 @@ T430（`crimson`）和台式机（`iris-uv`）。三位智能体统一用中文�
   crimson 第 47 代和 iris-uv 第 7 代共用 Niri 工作区、Waybar 和 iwd，恢复步骤见
   [Git 指南](./docs/git.md)。
   两台已核对桌面链接和服务。iris-uv 的有线 DHCP、DNS 和 SSH 已验证，未测试无线关联。
+  新配置把 T430 主机名改为 `iris-crimson`，私库收件人仍为 `crimson`。
+  两台的 greetd 和 tuigreet 已构建并通过模拟登录界面检查，尚未切换或实测开机登录。
   两盘不加密，重启按清单保留个人文件，正式重装重置两盘。T430 统一管理各节点的权限方案待定。

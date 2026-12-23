@@ -57,6 +57,7 @@ system=$(nix build .#nixosConfigurations.uv-niri.config.system.build.toplevel --
   sudo nixos-rebuild switch --store-path "$system"
 ```
 
-首次从 Nouveau 切换到 NVIDIA 后，正常关机并断电冷启动。登录后用 `nvidia-smi`、
-`bluetoothctl show` 和 `findmnt /etc/ssh` 验证驱动、蓝牙和持久挂载。在本机 TTY 执行
-`niri-session` 进入桌面。
+首次从 Nouveau 切换到 NVIDIA 后，正常关机并断电冷启动。在 I.R.I.S 登录页输入用户名和密码，
+由 greetd 通过 Home Manager 的会话脚本启动 Niri。登录后用 `nvidia-smi`、
+`bluetoothctl show` 和 `findmnt /etc/ssh` 验证驱动、蓝牙和持久挂载。
+登录异常时可从[备用文字控制台](../docs/git.md#恢复桌面登录)检查服务。
