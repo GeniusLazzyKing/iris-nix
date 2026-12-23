@@ -1,0 +1,91 @@
+@import "gruvbox-dark.css";
+
+* {
+  font-family: "GoogleSansCode Nerd Font", "Maple Mono NF CN", monospace;
+  font-weight: 500;
+  font-size: 13px;
+  color: @m_fg;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 0;
+  transition: none;
+}
+
+/* 上下留白也要遮住 Waybar。 */
+window {
+  background-color: @m_bg_1;
+}
+
+#bar {
+  min-height: 26px;
+  margin: 3px 0;
+}
+
+#logo {
+  min-width: 34px;
+  background: @m_accent url("iris-prism.svg") center / 20px 20px no-repeat;
+}
+
+/* 与 Waybar 同一条 12px 箭头，左边 2px 和色块重叠。 */
+.arrow {
+  margin-left: -2px;
+  min-width: 12px;
+  background-image: -gtk-recolor(url("arrow-symbolic.svg"));
+  background-size: 100% 100%;
+}
+#logo-arrow {
+  color: @m_accent;
+  background-color: @m_bg_3;
+}
+#mode {
+  min-width: 72px;
+  background-color: @m_bg_3;
+}
+#mode-arrow {
+  color: @m_bg_3;
+  background-color: @m_bg_2;
+}
+#search {
+  padding: 0 10px;
+  min-width: 194px;
+  background-color: @m_bg_2;
+}
+#search-arrow {
+  color: @m_bg_2;
+}
+entry {
+  padding-left: 8px;
+  caret-color: #fbf1c7;
+}
+entry selection {
+  background-color: @m_accent;
+  color: @m_bg_0;
+}
+entry placeholder,
+#next label {
+  color: @m_fg_alt;
+}
+#results {
+  margin: 0 8px;
+}
+button {
+  padding: 0 12px;
+}
+button:hover {
+  background-color: @m_bg_alt;
+}
+button.active {
+  box-shadow: inset 0 -2px @m_accent;
+}
+button.active label {
+  color: #fbf1c7;
+}
+#close label {
+  font-size: 16px;
+}

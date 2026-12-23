@@ -1,6 +1,6 @@
 # iris-uv 游戏环境
 
-在 5090 的 Niri 会话中，从 Fuzzel 打开 `Steam`。独立安装的《白银之城》国服入口名为
+在 5090 的 Niri 会话中，按 `Mod+D` 搜索并启动 `Steam`。独立安装的《白银之城》国服入口名为
 `Silver Palace Cn`，搜索 `Silver`
 即可。两者都在 Nixpak 内运行。Steam 登录和乐元素账号登录分别在各自的客户端完成。
 

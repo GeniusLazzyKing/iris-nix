@@ -20,9 +20,9 @@ binds {
     // 显示快捷键帮助浮层
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // 启动终端（Kitty）、应用启动器（Fuzzel）与锁屏（swaylock）
+    // 启动终端（Kitty）、应用启动器（I.R.I.S）与锁屏（swaylock）
     Mod+Return  hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
-    Mod+D       hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
+    Mod+D       hotkey-overlay-title="Run an Application: I.R.I.S" { spawn "iris-launcher"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
     // 开关屏幕阅读器（Orca，锁屏状态下可用）
