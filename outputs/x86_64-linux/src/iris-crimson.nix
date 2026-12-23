@@ -1,9 +1,9 @@
 # =============================================================================
-# I.R.I.S NIX — crimson 主机节点配置入口
+# I.R.I.S NIX — iris-crimson 主机节点配置入口
 # =============================================================================
 #
 # 文件用途:
-#   声明主力机 crimson 的系统层（nixos-modules）与用户层（home-modules）入口清单，
+#   声明主力机 iris-crimson 的系统层（nixos-modules）与用户层（home-modules）入口清单，
 #   由上层 outputs/x86_64-linux/default.nix 通过 haumea 自动扫描并汇总。
 #
 # 系统定位:
@@ -26,7 +26,7 @@
 }@args:
 
 let
-  # 主机名保持不变，桌面输出名为 <主机名>-niri。
+  # 与 uv 一样用短名组装路径和 Flake 输出，系统主机名在 hosts/iris-crimson 中设置。
   name = "crimson";
 
   # ==========================================
@@ -44,6 +44,7 @@ let
         {
           # 主力机开启桌面与防豆腐块字体套件（未来的无头小服务器不写这行即保持关闭）
           modules.desktop.fonts.enable = true;
+          modules.desktop.wayland.enable = true;
           modules.secrets.desktop.enable = true;
           # 原生 TUN 和本地面板，私有订阅保留在用户目录。
           modules.networking.mihomo.enable = true;
@@ -51,7 +52,7 @@ let
       ];
 
     # --- 用户级模块清单（Home Manager） ---
-    # 指向 crimson 专属用户入口，由它再去汇总角色清单与本机覆盖项
+    # 指向 iris-crimson 专属用户入口，由它再去汇总角色清单与本机覆盖项
     home-modules = map mylib.relativeToRoot [
       "home/hosts/linux/iris-${name}.nix"
     ];

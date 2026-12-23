@@ -1,5 +1,5 @@
 # =============================================================================
-# I.R.I.S NIX — crimson 主机节点 NVIDIA 外接显示与 TTY 切换
+# I.R.I.S NIX — iris-crimson 主机节点 NVIDIA 外接显示与 TTY 切换
 # =============================================================================
 #
 # 文件用途:
@@ -41,7 +41,11 @@ in
   systemd.services.tty-display = {
     description = "Route TTYs to the ThinkPad panel or external DisplayPort monitor";
     wantedBy = [ "multi-user.target" ];
-    before = [ "getty@tty1.service" ];
+    # 登录界面接管 TTY1 前，先把控制台映射到当前可用的显示器。
+    before = [
+      "getty@tty1.service"
+      "greetd.service"
+    ];
     serviceConfig.Type = "oneshot";
     path = [ pkgs.fbset ];
 

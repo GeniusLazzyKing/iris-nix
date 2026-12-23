@@ -8,7 +8,12 @@
 #
 # =============================================================================
 
-{ config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 let
   cfg = config.modules.desktop.niri;
 in
@@ -31,6 +36,17 @@ in
             "niri/spawn-at-startup.kdl".source = mkSymlink "${confPath}/spawn-at-startup.kdl";
             "niri/windowrules.kdl".source = mkSymlink "${confPath}/windowrules.kdl";
           };
+
+        # greetd 只调用统一的用户会话入口，合成器的启动方式由 Home Manager 决定。
+        home.file.".wayland-session" = {
+          source = pkgs.writeScript "init-session" ''
+            #!${pkgs.runtimeShell}
+            # niri-session 拒绝复用仍在运行的会话，重新登录时先停止旧实例。
+            systemctl --user is-active --quiet niri.service && systemctl --user stop niri.service
+            exec /run/current-system/sw/bin/niri-session
+          '';
+          executable = true;
+        };
       }
     ]
   );
