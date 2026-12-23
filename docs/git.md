@@ -16,10 +16,17 @@
 T430 的主机名为 `iris-crimson`，构建目标仍是 `crimson-niri`，私库收件人仍是 `crimson`。
 5090 的主机名为 `iris-uv`，构建目标是 `uv-niri`。用旧主机名访问 T430 的客户端需要改用新名称或 IP。
 
-两台桌面从 TTY1 的 I.R.I.S 登录页输入用户名和密码。greetd 启动 tuigreet，
+两台桌面在 TTY1 使用 [tuigreet 登录页](../modules/nixos/desktop.nix)，显示 24 小时时钟、
+与壁纸同色的米色棱镜、I.R.I.S 和本机主机名，底部保留快捷键。手动输入用户名和密码。
+Gruvbox 色板由内核启动参数设置，重启后对所有文字控制台生效。
 认证通过后运行 Home Manager 生成的 `~/.wayland-session`，由它启动 `niri-session`。
 重新登录时会先结束同一用户已有的 Niri 会话。5090 的 Sunshine 在 Niri 就绪后才能串流。
-Gruvbox 控制台色板随内核启动参数生效，首次部署后重启进入新系统即可看到完整配色。
+
+两台桌面用 `console=tty5` 将系统控制台与登录页分开，重启进入新系统后生效。
+按 `Ctrl+Alt+F5` 查看启动状态，按 `Ctrl+Alt+F1` 返回登录页或桌面。
+TTY5 不自动启动登录提示。若开机时长时间停在空白屏幕，先到 TTY5 查看错误或恢复提示。
+登录后可用 `cat /sys/class/tty/console/active` 确认输出为 `tty5`，用 `journalctl -b`
+查看本次启动日志。
 
 若回到登录页，可用 `Ctrl+Alt+F2` 进入备用文字控制台，登录后检查
 `test -x ~/.wayland-session`、`systemctl status greetd home-manager-zzy` 和
@@ -34,6 +41,11 @@ Gruvbox 控制台色板随内核启动参数生效，首次部署后重启进入
 Home Manager 把 `~/.config/waybar` 链接到 `home/linux/gui/waybar/conf/`，由 Niri 启动一次。
 首次迁移前，用 `ls -ld ~/.config/waybar` 检查旧配置。若仍指向手动部署的 Mechabar，
 先把旧链接移到备份目录并保留它指向的文件，避免 Home Manager 遇到同名链接时中断激活。
+
+Home Manager 同时安装 [iris-launcher](../home/linux/gui/base/iris-launcher/)。
+按 `Mod+D` 在屏幕顶边打开应用列表，输入名称搜索，方向键或 `Tab` 选择，回车或点击启动。
+按 `Esc` 或再次按 `Mod+D` 关闭，Waybar 恢复显示。电源菜单继续调用 Fuzzel。
+启动器的样式和棱镜图标随包构建，更新后需要重新构建并切换系统。
 
 按 `Super+1/2/3/4/0`
 分别进入终端、浏览器、通讯、娱乐和其他工作区。Moonlight 和 Steam 进入娱乐工作区。

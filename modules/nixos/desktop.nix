@@ -16,34 +16,44 @@
 let
   cfgWayland = config.modules.desktop.wayland;
 
-  # tuigreet 逐行居中。棱镜两面之间留一列，轮廓取自 Waybar 的 iris-prism.svg。
+  # 沿用 Waybar 棱镜的轮廓，两面都用壁纸的米色 #ebdbb2。tuigreet 逐行居中。
+  esc = builtins.fromJSON ''"\u001b"'';
+  cream = "${esc}[37m";
+  stone = "${esc}[90m";
+  prism =
+    lib.concatMapStringsSep "\n"
+      (
+        width:
+        let
+          face = lib.concatStrings (lib.replicate width "█");
+        in
+        "${cream}${face} ${face}"
+      )
+      [
+        1
+        2
+        3
+        4
+        5
+        6
+        7
+        8
+        6
+        3
+      ];
   login = (pkgs.formats.toml { }).generate "iris-tuigreet.toml" {
     display = {
       show_title = false;
       show_time = true;
       time_format = "%H:%M";
-      greeting = ''
-        █ █
-        ██ ██
-        ███ ███
-        ████ ████
-        █████ █████
-        ██████ ██████
-        ███████ ███████
-        ████████ ████████
-        ██████ ██████
-        ███ ███
-
-        I.R.I.S
-        ${config.networking.hostName}
-      '';
+      greeting = "${prism}\n\n${cream}I.R.I.S\n${stone}${config.networking.hostName}";
     };
-    layout.width = 45;
+    layout.width = 35;
     theme = {
       text = "gray";
       time = "gray";
+      border = "black";
       container = "black";
-      border = "darkgray";
       greet = "gray";
       prompt = "gray";
       input = "gray";
@@ -59,10 +69,14 @@ in
     ./desktop
   ];
 
-  options.modules.desktop.wayland.enable = lib.mkEnableOption "Wayland 桌面登录与会话管理";
+  options.modules.desktop = {
+    wayland = {
+      enable = lib.mkEnableOption "Wayland 桌面登录与会话管理";
+    };
+  };
 
   config = lib.mkIf cfgWayland.enable {
-    # Linux 文字控制台共用 16 色，按 ANSI 顺序排列。底色和正文取自 Waybar。
+    # Linux 各文字控制台共用 Gruvbox 色板。0、7、8 对应 Waybar 的底色、正文、灰边。
     console.colors = [
       "1d2021"
       "cc241d"
@@ -82,14 +96,22 @@ in
       "fbf1c7"
     ];
 
+    # 固定系统控制台，避免 systemd 的启动状态写到 TTY1 的 tuigreet 界面。
+    boot.kernelParams = [ "console=tty5" ];
+    # TTY5 专供控制台输出，切换过去时也不启动登录提示。
+    systemd.services."autovt@tty5".enable = false;
+    systemd.services."getty@tty5".enable = false;
+
     services = {
       xserver.enable = false;
       greetd = {
         enable = true;
-        settings.default_session = {
-          # 以桌面用户运行登录界面，让 $HOME 指向 Home Manager 部署的会话脚本。
-          user = myvars.username;
-          command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd $HOME/.wayland-session --config ${login}";
+        settings = {
+          default_session = {
+            # 会话脚本由 Home Manager 部署到桌面用户的家目录。
+            user = myvars.username;
+            command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd $HOME/.wayland-session --config ${login}";
+          };
         };
       };
     };
