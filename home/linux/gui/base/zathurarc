@@ -1,0 +1,50 @@
+# zathurarc
+# @author nate zhou
+# @since 2023,2024,2025
+
+set font 'JetBrains Mono normal 15'
+set guioptions 'sv'
+set selection-clipboard clipboard
+set selection-notification false
+set statusbar-h-padding 0
+set statusbar-v-padding 0
+set statusbar-home-tilde true
+set statusbar-page-percent true
+set database 'sqlite'
+set zoom-step 2
+set scroll-step 30
+set scroll-hstep 10
+set recolor true
+set recolor-keephue true
+set recolor-reverse-video true
+set statusbar-basename true
+set adjust-open width
+
+set default-bg "#282828"
+set default-fg "#ebdbb2"
+set recolor-lightcolor "#282828"
+set recolor-darkcolor "#ebdbb2"
+set statusbar-bg "#3c3836"
+set statusbar-fg "#fbf1c7"
+set highlight-color "#fabd2f"
+set highlight-active-color "#fe8019"
+set inputbar-bg "#282828"
+set inputbar-fg "#ebdbb2"
+set notification-bg "#b8bb26"
+set notification-fg "#282828"
+set completion-bg "#3c3836"
+set completion-fg "#ebdbb2"
+set completion-highlight-bg "#458588"
+set completion-highlight-fg "#fbf1c7"
+
+map I recolor
+map n scroll half-down
+map p scroll half-up
+map P print
+map i zoom in
+map o zoom out
+map b toggle_statusbar
+map r rotate rotate-cw
+map R rotate rotate-ccw
+
+map w adjust_window width

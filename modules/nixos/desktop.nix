@@ -61,6 +61,17 @@ let
       button = "gray";
     };
   };
+
+  # 在 greetd 的登录会话内等启动结束，避免让 systemd 等待自身的启动任务。
+  # 网络迟迟未就绪、系统降级或查询失败时仍允许本地登录。
+  greeter = pkgs.writeShellScript "iris-tuigreet" ''
+    ${pkgs.coreutils}/bin/timeout --foreground --kill-after=1s 10s \
+      ${config.systemd.package}/bin/systemctl is-system-running --wait --quiet || true
+
+    # 只清除当前登录终端上的启动文字，保留日志和 Gruvbox 色板。
+    printf '\033[2J\033[H'
+    exec ${pkgs.tuigreet}/bin/tuigreet --time --cmd "$HOME/.wayland-session" --config ${login}
+  '';
 in
 {
   imports = [
@@ -96,12 +107,6 @@ in
       "fbf1c7"
     ];
 
-    # 固定系统控制台，避免 systemd 的启动状态写到 TTY1 的 tuigreet 界面。
-    boot.kernelParams = [ "console=tty5" ];
-    # TTY5 专供控制台输出，切换过去时也不启动登录提示。
-    systemd.services."autovt@tty5".enable = false;
-    systemd.services."getty@tty5".enable = false;
-
     services = {
       xserver.enable = false;
       greetd = {
@@ -110,7 +115,7 @@ in
           default_session = {
             # 会话脚本由 Home Manager 部署到桌面用户的家目录。
             user = myvars.username;
-            command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd $HOME/.wayland-session --config ${login}";
+            command = toString greeter;
           };
         };
       };
