@@ -93,7 +93,7 @@ nix shell --inputs-from . nixpkgs#just nixpkgs#nushell -c just mihomo-gen
 ```
 
 验证通过后，若要立刻应用，运行 `sudo systemctl restart mihomo`，网络会短暂中断。
-上述步骤适用于已启用 Mihomo 的 T430。新装机器应先恢复订阅再启动服务，详见
+上述步骤适用于 T430 和 UV。新装机器应先恢复订阅、生成配置再启动服务，详见
 [Mihomo 说明](../modules/nixos/desktop/networking/mihomo/README.md)。
 
 需要恢复时，用 `nix run .#secrets -- restore`。本机身份丢失时使用上述带 `-i` 的恢复命令。

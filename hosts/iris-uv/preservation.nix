@@ -4,6 +4,7 @@
   lib,
   pkgs,
   myvars,
+  utils,
   ...
 }:
 let
@@ -15,6 +16,25 @@ in
   ];
 
   preservation.enable = true;
+
+  # 首次 switch 时先挂载数据目录，避免后挂载的目录遮住 Home Manager 的配置链接。
+  systemd.services."home-manager-${username}" =
+    let
+      configMounts = map (name: "${utils.escapeSystemdPath "/home/${username}/.config/${name}"}.mount") [
+        "mpd"
+        "newsboat"
+        "neomutt"
+      ];
+    in
+    {
+      requires = configMounts;
+      after = configMounts;
+      unitConfig.RequiresMountsFor = [
+        "/home/${username}/.config/systemd/user"
+        "/home/${username}/.config/containers/systemd"
+      ];
+    };
+
   environment.systemPackages = [
     # Whole-filesystem disk usage (`-x` stays on one filesystem):
     #   sudo gdu -n -x /            # non-interactive, plain text
@@ -188,6 +208,19 @@ in
         ".local/share/nvim"
         ".local/state/nvim"
 
+        # 阅读进度、订阅、邮件账号和 Lazygit 状态由用户维护。
+        ".local/state/lazygit"
+        ".local/share/zathura"
+        ".local/share/newsboat"
+        {
+          directory = ".config/newsboat";
+          mode = "0700";
+        }
+        {
+          directory = ".config/neomutt";
+          mode = "0700";
+        }
+
         # ======================================
         # TUIOS (terminal window manager)
         # ======================================
@@ -346,6 +379,9 @@ in
         # Containers
         # ======================================
         ".local/share/containers"
+        # 用户服务与 Podman Quadlet 定义独立于镜像和推理权重。
+        ".config/systemd/user"
+        ".config/containers/systemd"
         # nixpak app's data
         {
           directory = ".var";
@@ -377,6 +413,7 @@ in
         # Audio
         ".config/pulse"
         ".local/state/wireplumber"
+        ".config/mpd" # Dotfiles 将播放列表、曲库索引和播放状态保存在此处
 
         # EasyEffects 8: KConfig settings database plus user presets, autoload
         # profiles and imported impulse responses/RNNoise models. The preset
@@ -454,6 +491,8 @@ in
     in
     {
       "/home/${username}/.config".d = permission;
+      "/home/${username}/.config/systemd".d = permission;
+      "/home/${username}/.config/containers".d = permission;
       "/home/${username}/.local".d = permission;
       "/home/${username}/.local/share".d = permission;
       "/home/${username}/.local/state".d = permission;

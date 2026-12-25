@@ -8,6 +8,8 @@
     "nvidia-settings"
   ];
   hardware.graphics.enable = true;
+  # 通过 CDI 将指定显卡和配套驱动提供给无特权容器。
+  hardware.nvidia-container-toolkit.enable = true;
   hardware.nvidia = {
     open = true;
     package = config.boot.kernelPackages.nvidiaPackages.production;
@@ -15,6 +17,32 @@
     powerManagement.enable = true;
     nvidiaSettings = true;
   };
+
+  # 仅限制 NVIDIA 驱动为 Niri 保留的空闲显存池，下一次启动 Niri 时生效。
+  # https://github.com/niri-wm/niri/wiki/Nvidia#high-vram-usage-fix
+  environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json".text =
+    builtins.toJSON {
+      rules = [
+        {
+          pattern = {
+            feature = "procname";
+            matches = "niri";
+          };
+          profile = "Limit Free Buffer Pool On Wayland Compositors";
+        }
+      ];
+      profiles = [
+        {
+          name = "Limit Free Buffer Pool On Wayland Compositors";
+          settings = [
+            {
+              key = "GLVidHeapReuseRatio";
+              value = 0;
+            }
+          ];
+        }
+      ];
+    };
 
   services.sunshine.settings = {
     max_bitrate = 20000; # Kbps
