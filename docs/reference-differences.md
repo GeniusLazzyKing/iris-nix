@@ -2,12 +2,13 @@
 
 本次核对以
 [ryan4yin/nix-config 的 `43ff25c`](https://github.com/ryan4yin/nix-config/tree/43ff25c795ab756587ece6133704e50ce1377355)
-为基准，时间为 2026-12-23。I.R.I.S 一侧包含单行应用启动器、登录页、TTY 分离与
-5090 的 ACPI 改动。实际运行的代数和冷启动结果见[交接记录](../AGENTS.md)。
+为基准，时间为 2026-12-23。I.R.I.S 一侧包含单行应用启动器、登录页、启动等待与
+5090 的 ACPI 改动。实际运行的代数和冷启动结果见[双机交接](../iris/handoff.md)。
 
 - [内核与主板](#内核与主板) 说明选版原因、补丁边界和撤销条件。
 - [部署与恢复](#部署与恢复)、[网络与密钥](#网络与密钥)、[登录与桌面](#登录与桌面)、[游戏与串流](#游戏与串流)
   对照实际行为。
+- [本机推理](#本机推理) 区分参考仓库的容器配置与 UV 的 Basalt 运行环境。
 - [文件清单](#文件清单) 收录本次对照的全部文件，按差异类型折叠，方便按路径查找。
 
 ## 内核与主板
@@ -96,7 +97,7 @@ Ryzen 9000 桌面处理器需要包含修复的主板固件。请核对
 | 接入           | ai 关闭 NetworkManager，使用 systemd-networkd 管理固定 IPv4 和 DHCPv6 | 两台桌面用 [iwd 与 impala](../modules/nixos/desktop/networking/wireless.nix)，地址交给 DHCP。安装后的文本系统仍有 NetworkManager。                                                             |
 | 防火墙         | 公共模块使用 nftables 和参考内网的规则                                | [本地规则](../modules/nixos/base/networking/firewall.nix) 启用 Tailscale，信任 `tailscale0`，放行其 UDP 端口。没有复制对方的子网和监控例外。                                                   |
 | 账号与 SSH     | 公共模块集中管理用户、授权公钥和 SSH 限制                             | 公共模块保留本机用户、wheel 和 Kitty 终端支持。UV 在 [base.nix](../hosts/iris-uv/base.nix) 禁用密码及键盘交互式 SSH 登录，使用持久化的主机与用户资料。T430 对所有节点的权限方案仍待定。        |
-| Mihomo         | ai 开启原生核心与本地面板，还有主机专用网络处理                       | [模块、生成器、策略和示例](../modules/nixos/desktop/networking/mihomo/) 四个文件与参考一致。仅 T430 的系统输出开启该模块，启用 resolved 集成。UV 未开启。                                      |
+| Mihomo         | ai 开启原生核心与本地面板，还有主机专用网络处理                       | [模块、生成器、策略和示例](../modules/nixos/desktop/networking/mihomo/) 四个文件与参考一致。两台主机各自运行 Mihomo，通过 Meta 接管 DNS，保留 DHCP 和 iwd。                                    |
 | 服务密钥       | agenix 模块按桌面、服务器等角色列出密文，另有 Darwin 配置             | [secrets/nixos.nix](../secrets/nixos.nix) 仍用 agenix 解密，只为桌面导入普通 `.age` 文件，CLI 选用 Rust 实现 ragenix。UV 从持久盘取得主机身份。                                                |
 | 私有输入与恢复 | 参考仓库对接自己的私库和密钥角色                                      | 公共 Flake 默认使用 `secrets/empty/`。服务密文按需从独立私库取用，Mihomo 源另用 age 备份，在用户目录恢复并生成，不进入 Nix store。I.R.I.S 增加了[恢复、换钥工具和测试](../secrets/README.md)。 |
 
@@ -115,9 +116,11 @@ I.R.I.S 额外通过 `--config` 加载 Nix 生成的 TOML。两台使用同一�
 字符画沿用 [Waybar 图标](../home/linux/gui/waybar/conf/assets/iris-prism.svg)的轮廓，
 直接在文字控制台渲染，无需启动图形会话或读取用户壁纸。
 
-**控制台分开**。参考仓库没有这项分离。I.R.I.S 在桌面角色增加 `console=tty5`，
-并屏蔽 TTY5 的 getty 和 autovt，避免 systemd 状态覆盖 TTY1 登录页。TTY2 仍可文字登录。
-5090 已在第 11 代确认系统控制台为 TTY5、活动终端为 TTY1。早期内核输出仍可能短暂可见。
+**登录前等待和清屏**。上游直接启动 tuigreet。I.R.I.S 在 greetd 的默认会话里先运行
+[`systemctl is-system-running --wait --quiet`](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#is-system-running)，
+再清除当前终端的文字并执行 tuigreet。等待发生在会话里，避免让 greetd 的启动前置步骤反过来等待
+依赖它的 `graphical.target`。系统已就绪时立即继续，降级或查询失败也允许登录。
+等待 10 秒后终止查询，若进程未退出，1 秒后强制结束。TTY5 恢复普通用途，保留完整启动日志。
 快捷键与恢复步骤见 [Git 指南](git.md#恢复桌面登录)。
 
 | 范围         | 参考仓库                                                 | I.R.I.S 与保留原因                                                                                                                                                                                                   |
@@ -128,6 +131,28 @@ I.R.I.S 额外通过 `--config` 加载 Nix 生成的 TOML。两台使用同一�
 | 输入与终端   | Fcitx5、Rime 和小鹤方案，另有语音输入和跨平台 Kitty 配置 | [微软双拼](../home/base/gui/rime/)、美式键盘、Maple Mono NF CN 和 Gruvbox Kitty。`Mod+Return` 启动 Kitty，`Mod+D` 打开[单行应用启动器](../home/linux/gui/base/iris-launcher/)。                                      |
 | 日常应用     | 多款 Nixpak 浏览器、沙箱媒体程序、桌面工具和音效预设     | [用户软件](../home/linux/gui/base/) 选 qutebrowser、imv、mpv、MPD 与 ncmpcpp。保留 PipeWire、蓝牙开机供电和 bluetui。输出设备及音量由会话选择。                                                                      |
 | 命令行与协作 | 公共编辑器选 Helix，另有 Pi、集群管理、扩展技能和自动化  | 默认编辑器为 Neovim。[工位](../home/base/tui/agents/packages.nix) 由 Herdr 管理 Codex、OpenCode 和 agy，保留 OpenCode V2 的命令映射。`iris-desk` 进入本仓库会话。                                                    |
+
+[参考浏览器模块](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/home/linux/gui/base/browsers.nix)
+通过 Nixpak 安装多款浏览器。I.R.I.S 的[同名模块](../home/linux/gui/base/browsers.nix)
+用 Home Manager 的 `programs.qutebrowser`
+管理软件、Gruvbox 主题和快捷键，沿用原有下载路径和文件访问方式。
+两台共用生成的 `config.py`，不再加载单独的 `theme.py` 或 `autoconfig.yml`。
+书签、quickmarks、登录状态和会话留在各自的用户目录。
+
+[参考影音模块](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/home/linux/gui/base/media.nix)
+安装 go-musicfox。I.R.I.S 的[影音模块](../home/linux/gui/base/media.nix)用 Home Manager
+管理 MPD 用户服务、mpc 和启用可视化的 ncmpcpp。三份配置取自
+[Dotfiles 的固定提交](https://github.com/GeniusLazzyKing/Dotfiles/tree/4859225b21d0e70cf9279519ae724dd78c28c532/.config)，
+不改动原文。mpc 共用本机 MPD 连接，曲库为 `~/Music`。播放时按 `8` 查看频谱，空格暂停。
+iris-uv 额外保留 `~/.config/mpd`，让歌单、索引和播放状态在重启后仍可用。
+Home Manager 等这个目录挂载后再写入配置链接，避免首次切换时链接被挂载点遮住。
+
+[参考配置](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/home/linux/gui/base/go-musicfox/config.toml)
+和 [I.R.I.S 的 Musicfox 配置](../home/linux/gui/base/go-musicfox/)都通过 mpv 播放网易云音乐。
+go-musicfox 5.2.1 的 MPD 后端在启动时会清空队列，两台都将本地 MPD 留给 ncmpcpp。
+运行 `musicfox` 后在终端内搜索和登录。下载与歌词目录为 `~/Music/go-musicfox`。
+账号数据留在各自的用户目录。主题默认为 Gruvbox，按 `F4` 切换，
+下次激活 Home Manager 时恢复仓库配置。要永久换色，修改 `config.toml` 的 `activeTheme`。
 
 [参考快捷键](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/home/linux/gui/niri/conf/keybindings.kdl)
 调用 Noctalia 的启动面板。I.R.I.S 使用 GTK Layer Shell，打开时在屏幕顶边覆盖 Waybar，
@@ -150,11 +175,163 @@ I.R.I.S 额外通过 `--config` 加载 Nix 生成的 TOML。两台使用同一�
   局域网和外网加密。与 ai 一样，等待 Niri 输出，码率上限为 20000
   Kbps，NVENC 使用预设 3 和全分辨率双遍。
   [UV 显卡模块](../hosts/iris-uv/hardware-nvidia.nix) 为 Sunshine 补充驱动库路径，
-  待软件包能直接发现 CUDA 后移除。没有复制 ai 的 Niri 显存池限制。
+  待软件包能直接发现 CUDA 后移除。沿用
+  [ai 的 NVIDIA 规则](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/hosts/idols-ai/hardware-nvidia.nix#L35-L60)，
+  仅对 `niri` 设置 `GLVidHeapReuseRatio = 0`，系统切换后需重新启动 Niri 才生效。
+- [UV 主机配置](../hosts/iris-uv/default.nix)沿用
+  [ai 的内存回收参数](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/hosts/idols-ai/default.nix#L46-L86)。
+  保留 32 GiB SSD 交换文件，zswap 使用 Zstd，压缩池上限为物理内存的 10%。
+  本地没有参考仓库的通用 zram 模块，直接用 NixOS 的 `zramSwap.enable` 关闭 zram。
+
+## 本机推理
+
+2026-12-24 按同一参考提交核对。参考主机
+[aquamarine](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/hosts/idols-aquamarine/README.md#friends-tailnet)
+用 Strata 推理，`llama-swap` 用户服务放在仓库外，面向受限的朋友网络监听
+`0.0.0.0:63081`。公开配置没有给出该用户服务的完整命令。UV 沿用目录和服务分工，按本机需求调整以下部分。
+
+- [桌面容器模块](../modules/nixos/desktop/containers.nix)沿用
+  [参考模块](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/modules/nixos/desktop/containers.nix)
+  的普通用户 Podman、日志上限、每周清理和禁用系统级套接字设置。仅
+  [UV](../hosts/iris-uv/default.nix) 启用 Podman、用户驻留和 `llama-swap`。RTX 5090 通过
+  [NVIDIA CDI](../hosts/iris-uv/hardware-nvidia.nix) 交给容器使用。
+- 参照
+  [aquamarine 的持久化设置](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/hosts/idols-aquamarine/preservation.nix)，
+  [UV](../hosts/iris-uv/preservation.nix) 把模型、镜像、构建目录和用户服务保存在 SSD。
+  `~/src/Strata` 对应 UV 的 `~/src/Basalt`。本机镜像用
+  [Basalt v0.11.0 的 Linux 发行包](https://github.com/jesdga95/basalt/releases/tag/v0.11.0)、
+  上游 `uv.lock`、cuBLAS 和本机锁定的 Nix 运行库构建。Python 依赖只在镜像里使用。
+- 客户端连接 `http://127.0.0.1:63081/v1`，模型名为 `qwen4`。收到请求后，
+  `llama-swap` 启动 Basalt 容器，宿主机仅发布 `127.0.0.1:65002`，空闲 300 秒后卸载。
+  2026-12-24 将 UV 的 `~/src/Basalt/data/basalt_config.json` 中的 `max-context` 从 65536
+  调至 1048576，保留默认思考、INT8 KV 缓存和 1536 MiB 显存预留。旧会话缓存限制见
+  [1M 连续对话](#1m-连续对话)。
+  `~/src/Basalt/install-record/` 保留 `basalt-20261224-114008-8k.json`、
+  `basalt-20261224-130446-32k.json` 和 `basalt-20261224-161141-64k.json`。
+  回退到 64K 时先确认模型已卸载，核对最后一份备份与当前配置的差异。将备份复制到
+  `data/` 下的临时文件，用 `./run-qwen4 config check /data/临时文件名` 校验，
+  再原子替换整个配置文件。下次加载时复核后端的 `n_ctx`。
+  32K 下已验证 31407 token 输入。另一个 CUDA 进程临时分配 2 GiB 时也能完成对话，
+  该测试未运行语音模型。三模型短对话的测量结果见下文[语音联测](#语音联测)。
+  详见[恢复步骤](git.md#恢复-uv-本机推理)。
+
+### 本机语音合成
+
+参考主机公开的容器模块、持久化设置和推理说明里没有 VoxCPM2 入口。UV 沿用上述 SSD
+目录和普通用户 Podman，单独安装 [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2)。
+推理包使用 [voxcpm 2.0.3](https://pypi.org/project/voxcpm/2.0.3/)，容器禁网，权重和参考音只读。
+运行结束即释放资源，不启动常驻服务。没有连接 Qwen4 或音频设备。
+
+- `~/.local/bin/iris-say --iris -o 示例.wav '你好。'` 使用本机参考音，输出 48 kHz 单声道 WAV。
+  `--reference 录音.wav` 可以指定其他参考音。音频、样音和语音特征只保留在仓库外。
+- `--stream` 从标准输入逐行读取完整语段，复用模型和参考音特征，
+  向标准输出连续写入 48 kHz 单声道有符号 16 位小端 PCM。关闭输入后退出。
+  使用时按自然停顿分段，避免在词语中间断开。显存空闲不足 10 GiB 时默认尝试 CPU。
+  这是启动前的检查，未为之后启动的其他模型预留显存。
+- 重装前另存 `~/src/VoxCPM2/`、`~/models/VoxCPM2/` 和私有的 `~/models/voices/`。
+  恢复同一账号和持久挂载后，在权重目录执行 `sha256sum -c SHA256SUMS`。
+  核对通过后，在 `~/src/VoxCPM2/` 运行
+  `podman build --pull=never --network=none -t localhost/voxcpm2:2.0.3 ./image`。
+  命令链接缺失时用 `ln -sT "$PWD/iris-say" "$HOME/.local/bin/iris-say"` 恢复。
+  详见该目录的 `README.md`。
+
+### 本机语音识别
+
+[参考主机入口](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/hosts/idols-aquamarine/default.nix)
+导入
+[ASR 模块](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/hosts/idols-aquamarine/asr/default.nix)，
+用 systemd 套接字按需启动
+[OpenVINO Whisper](https://github.com/ryan4yin/nix-config/blob/43ff25c795ab756587ece6133704e50ce1377355/hosts/idols-aquamarine/asr/server.py)。
+UV 在 RTX 5090 上使用 [Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B)。
+单独的禁网 Podman 镜像复用 VoxCPM2 的 PyTorch 和 CUDA 运行库，无需加载语音合成权重。
+未接入麦克风、输入法或 Qwen4，也没有对外监听。
+
+- `~/.local/bin/iris-hear 录音.wav` 自动判断语言，可传入多个本地文件。
+  `--session --json` 从管道逐段接收带完整长度的 WAV，每段返回一行 JSON，输入关闭后卸载。
+  需要上游先切分语段。16 kHz 单声道 S16LE 裸音频可用 `--pcm16` 单次识别。
+- 默认空闲显存达到 8 GiB 时使用 GPU，否则尝试 CPU。启动前检查无法保证其他进程之后的显存余量。
+- 重装前另存 `~/src/Qwen3-ASR/` 和 `~/models/Qwen3-ASR-1.7B/`。恢复持久挂载后，
+  在权重目录执行 `sha256sum -c SHA256SUMS`。先恢复上节的本地基础镜像，
+  再到 `~/src/Qwen3-ASR/` 执行
+  `podman build --pull=never --network=none -t localhost/qwen3-asr:0.0.6 ./image`。
+  命令链接缺失时用 `ln -sT "$PWD/iris-hear" "$HOME/.local/bin/iris-hear"` 恢复。
+
+### 共享语音进程
+
+2026-12-24 在 UV 新增 `~/src/IrisVoice/` 和 `~/.local/bin/iris-voice`。
+识别镜像已包含 VoxCPM2 运行库。联合入口复用一个禁网容器、一个 Python 进程和一个 CUDA 上下文，
+按顺序执行识别与流式合成。保持原有 BF16 权重、FP32 AudioVAE、48 kHz 输出、10 步推理和 CFG 2。
+与独立入口共用两把锁，防止重复加载。仅使用一项功能时仍可单独调用 `iris-hear` 或 `iris-say`。
+
+语音对话先开 `iris-voice --iris`，在同一会话交替发送 `hear` 和 `say` 请求。
+Python 调用方可从 `~/src/IrisVoice/iris_voice.py` 导入 `Voice`，示例见同目录的 `README.md`。
+启动检查需要至少 14 GiB 空闲显存。先预热语音，再按需加载 Qwen4。关闭管道后卸载语音模型。
+回退时关闭联合会话，改用原来的独立命令。重装前另存此目录，恢复两个语音项目和镜像后，
+若链接缺失，从 `~/src/IrisVoice/` 执行 `ln -sT "$PWD/iris-voice" "$HOME/.local/bin/iris-voice"`。
+
+- 不加载 Qwen4 的对照中，语音进程显存合计从 11910 降至 10438 MiB，内存 PSS 合计从
+  5863 增至 6242 MiB。相同的 29 段录音转写和语言判断一致。固定随机种子后，10 句合成的
+  PCM 逐字节一致。识别中位数从 111 变为 113 毫秒，合成首包从 40 变为 39 毫秒。
+- 未固定随机种子，通过正式 Qwen4 入口完成 7 轮短对话，窗口为 1048576。
+  后 6 轮开口中位数约 0.80 秒。结束前语音占 10438 MiB，Basalt 占 19482 MiB，
+  整卡空闲 1604 MiB。Basalt 会按语音加载后的余量分配专家缓存。尚未用共享进程复测满窗口。
+
+### 语音联测
+
+2026-12-24 在 UV 的现有桌面上测试。Qwen4 单独先加载时，Basalt 的专家缓存占用 15.78 GiB
+显存，整卡仅余约 1.4 GiB。等 Qwen4 按原有空闲策略卸载后，同时启动
+`iris-hear --gpu --session --json` 和 `iris-say --gpu --stream --iris`。
+两者各预热一次并保持管道打开，再向本机推理入口发出请求。Basalt 据此将专家缓存调至
+3.75 GiB，约 13.1 GiB 专家权重放在主存。联测期间整卡最低空闲显存 1241 MiB，
+系统最低可用内存 3826 MiB。没有更改默认启动顺序或启用常驻语音服务。
+
+Qwen4 保留 32K 上限和默认思考。用合成的中文短句进行 12 轮独立测试，识别结果直接交给
+Qwen4，只把可见回答按完整句子送入合成器。音频文件提交至收到首包的中位数为 561 毫秒，
+计入输出开头的静音后为 753 毫秒。以连续两个 10 毫秒窗口的均方根电平高于 −40 dBFS
+估算语音边界，输入尾音到输出起音的间隔中位数约 1.00 秒。没有使用麦克风、实时断句或声卡，
+这轮只覆盖短对话。
+
+### 64K 连续对话
+
+2026-12-24 保留上述加载顺序，前端与后端均报告 65536。临时测试程序每轮追加真实转写和
+Qwen4 的可见回答，按句送往 VoxCPM2。29 轮主对话的前 15 轮使用合成的中文录音，之后分批
+插入虚构图书清单，继续用语音追问。另做 3 轮对照，最高输入 62550 token。没有新增常驻程序。
+
+- 沿用上节的尾音至起音计时。首轮含 Qwen4 加载，用时 12.52 秒。其后 14 轮短聊中位数
+  1.27 秒。约 62K 输入下，复用前文的 5 次追问中位数 0.89 秒，范围 0.51 到 2.05 秒。
+  各轮问题和思考量不同。第 29 轮复用 62419 token，开口耗时 0.98 秒。
+  相同录音和对话历史，只在系统提示开头加一句话，缓存命中降到零，开口耗时 13.83 秒。
+  后续应用宜保持开头稳定，在末尾追加变化。参见
+  [Basalt 0.11.0 缓存配置](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/configuration/index.md#conversation-cache)。
+- 整卡最低空闲显存 1061 MiB，系统最低可用内存 3487 MiB。交换空间占用从约 1.65 GiB
+  增至最高约 7.23 GiB。Basalt 启动时约 0.4 GiB 专家权重由 SSD 承担。短期运行通过，
+  三模型退出后，Niri 进程的显存读数从测试前的 9781 MiB 增至 11797 MiB，原因尚未确定。
+  重新加载前应核对当前余量。持续负载和真实拾音待测。
+- 能区分候选名和最终决定，但识别错的同音词也会留在历史里。单独用前两轮出现的四个词作为
+  [识别上下文](https://github.com/QwenLM/Qwen3-ASR/blob/main/qwen_asr/inference/qwen3_asr.py)
+  对照 27 段音频，纠正两处同音错误，其余 25 段转写未变。这项实验没有写入 `iris-hear`。
+
+### 1M 连续对话
+
+2026-12-24 在 UV 第 22 代测试。三模型都用 GPU，先预热两套语音模型，再加载 Qwen4。
+临时实例完成 78 轮语音对话，使用合成录音和虚构清单，最高输入 1045169 token。
+接近上限的 4 次追问从尾音到开口的中位数为 0.902 秒。更改系统提示开头后，
+Basalt 将旧会话的 12302 MiB 快照写入内存，触发内存保护，首次全量重读中止。
+
+正式配置沿用复测通过的[旧会话缓存限制](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/configuration/index.md#conversation-cache)。
+在 `qwen4` 模型条目设置 `conversation-cache-min-tokens = 1048576`、
+`conversation-cache-mib = 512` 和 `conversation-cache-disk-mib = 0`。
+这些选项限制旧会话快照，当前会话仍可复用 KV。复测使用同一份历史，缓存命中为零时
+两次读入分别用时 69.915 和 70.577 秒才开口。更改开头或卸载模型后应考虑重读开销。
+
+正式入口已用两轮短语音验证。代理的 `context_length` 和后端的 `n_ctx` 均为 1048576，
+第二轮复用 67 个输入 token。没有在正式入口重复百万 token 压测，也未新增常驻服务。
 
 ## 文件清单
 
-下表按相对路径对照参考提交的公开归档和本地 `git ls-files` 对应的工作树。比较文件字节与可执行标记，
+这是当时的对照快照。当前文件以 `git ls-files` 为准。
+下表按相对路径对照参考提交的公开归档和当时 `git ls-files` 对应的工作树，另计新增的
+`modules/nixos/desktop/containers.nix`。比较文件字节与可执行标记，
 不跟踪重命名。移动文件会分别列入两侧独有项。注释、翻译和格式变化也记为改动。
 清单排除本文件、忽略文件、构建产物与私库。参考侧保留其他主机、图片、文档、测试和工具的路径，
 便于确认哪些内容没有引入。
@@ -174,7 +351,7 @@ I.R.I.S 额外通过 `--config` 加载 Nix 生成的 TOML。两台使用同一�
 | `infra`           |            0 |          0 |         13 |        0 |
 | `iris`            |            0 |          1 |          0 |        0 |
 | `lib`             |            2 |          0 |          9 |        0 |
-| `modules`         |           16 |          1 |         56 |        7 |
+| `modules`         |           17 |          1 |         55 |        7 |
 | `nixos-installer` |            4 |          4 |          2 |        0 |
 | `outputs`         |            2 |          2 |        133 |        0 |
 | `overlays`        |            0 |          0 |          3 |        0 |
@@ -184,10 +361,10 @@ I.R.I.S 额外通过 `--config` 加载 Nix 生成的 TOML。两台使用同一�
 | `tests`           |            0 |          0 |          3 |        0 |
 | `vars`            |            1 |          0 |          3 |        0 |
 | `根目录`          |            8 |          0 |          5 |        0 |
-| 合计              |           60 |         66 |        673 |       23 |
+| 合计              |           61 |         66 |        672 |       23 |
 
 <details>
-<summary>同路径有改动（60 个文件）</summary>
+<summary>同路径有改动（61 个文件）</summary>
 
 ```text
 .gitignore
@@ -234,6 +411,7 @@ modules/nixos/base/networking/firewall.nix
 modules/nixos/base/ssh.nix
 modules/nixos/base/user-group.nix
 modules/nixos/desktop.nix
+modules/nixos/desktop/containers.nix
 modules/nixos/desktop/default.nix
 modules/nixos/desktop/gaming.nix
 modules/nixos/desktop/networking/mihomo/README.md
@@ -329,7 +507,7 @@ secrets/test_manage.py
 </details>
 
 <details>
-<summary>仅参考仓库（673 个文件）</summary>
+<summary>仅参考仓库（672 个文件）</summary>
 
 ```text
 .agents/skills/nix-config-debug/SKILL.md
@@ -825,7 +1003,6 @@ modules/nixos/base/trash.nix
 modules/nixos/base/zram.nix
 modules/nixos/desktop/canokey.nix
 modules/nixos/desktop/computer-use.nix
-modules/nixos/desktop/containers.nix
 modules/nixos/desktop/fhs.nix
 modules/nixos/desktop/fonts.nix
 modules/nixos/desktop/misc.nix

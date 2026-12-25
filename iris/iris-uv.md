@@ -1,11 +1,21 @@
 # iris-uv 设备档案
 
-**I.R.I.S 台式工作站** · 2026-12-23
+**I.R.I.S 台式工作站** · 2026-12-26
 
 用于游戏、串流、AI 与长期计算。优先保证稳定和能效，保留原厂加速，减少轻负载时风扇突然提速。
 
-主机已用 **BIOS 2604** 和 NixOS 第 **13** 代启动，随后切换到第 **14** 代，未重启。
+主机使用 **BIOS 2604**。本次从 NixOS 第 **22** 代启动，已切换到第 **24** 代。
+UV 可直接运行 Codex，接手前先读[双机交接](./handoff.md)。
 Linux 已重新报告 `rdseed`。本页记录实机状态和 BIOS 设置，后者需要在刷写固件或恢复默认值后手动复核。
+
+## 分工
+
+**`iris-uv` 负责 I.R.I.S 的全部编译任务**，包括为 [T430（`iris-crimson`）](./iris-crimson.md)
+编译系统、内核、驱动和应用。构建时优先复用缓存，缺少的部分由 UV 编译。
+
+T430 可远程发起任务、核对产物和部署。它在编译 ncmpcpp 时曾达到 99 °C。
+目前尚未启用 Nix 自动远程构建，从 T430 发起编译时通过 SSH 在 UV 上执行。
+若 UV 不可用，暂停编译并报告原因，不回退到 T430 本地编译。
 
 ## 硬件
 
@@ -53,10 +63,15 @@ Linux 已重新报告 `rdseed`。本页记录实机状态和 BIOS 设置，后�
 | 2          | 冷启动验证 RTX 5090、Niri、SSH 公钥登录、持久挂载、数据盘与交换文件                                                                                    |
 | 4          | [Sunshine](../hosts/iris-uv/hardware-nvidia.nix) 交给 Nix 管理，NVENC 探测通过，T430 的 Moonlight 已配对                                               |
 | 5–7        | 启用 [Nixpak 游戏环境](../docs/gaming.md)、bluetui、iwd 和 impala。Steam 与《白银之城》国服启动器窗口已验证。与 T430 共用 Niri 工作区和 Gruvbox Waybar |
-| 8–11       | 接入 greetd 和 tuigreet，最终将登录页留在 TTY1，系统启动输出转到 TTY5，TTY2 备用。见[登录恢复](../docs/git.md#恢复桌面登录)                            |
+| 8–11       | 接入 greetd 和 tuigreet，当时将登录页留在 TTY1，系统启动输出转到 TTY5，TTY2 备用。见[登录恢复](../docs/git.md#恢复桌面登录)                            |
 | 12         | Linux 7.3.8 上修复 MSFT8000 的 I²C 重复注册。升级 BIOS 后仍未见该错误，两个 ITE8853 节点均在                                                           |
 | 13         | 启用 Gruvbox 文字控制台色板和双色棱镜登录主题。已确认从本代启动，系统控制台为 TTY5                                                                     |
 | 14         | 安装单行应用启动器，登录页棱镜两面统一为米色。`Mod+D` 对应的启动器开关已验证，Niri 和 Sunshine 均保持运行。新登录页待重启实测                          |
+| 15         | 保留 7.3.8 内核。取消 TTY5 专用控制台，改为[登录前等待和清屏](../docs/git.md#恢复桌面登录)。已验证虚拟终端显示和超时，待重启检查实际画面               |
+
+第 18 代启用 MPD 与 ncmpcpp。第 21 代接入 Podman、NVIDIA CDI 和 Basalt，第 22 代加入
+zswap 与 Niri 显存池规则。第 23 代启用独立的 Mihomo，第 24 代加入终端和阅读工具。
+各阶段验证范围见[部署记录](../docs/deployment-history.md)。
 
 两盘均未加密。普通重启会重建上限为 4
 GiB 的 tmpfs 根目录，个人文件按[持久化清单](../hosts/iris-uv/preservation.nix)保留，`/data`
