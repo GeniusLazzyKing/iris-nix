@@ -12,9 +12,22 @@
 #
 # =============================================================================
 
-{ ... }:
+{ config, lib, ... }:
 
 {
+  # 只给 Kitty 指定 Fish，系统登录和 SSH 继续使用 Bash。
+  programs.fish = {
+    enable = true;
+    shellAliases = {
+      inherit (config.programs.bash.shellAliases)
+        l
+        ll
+        lla
+        tree
+        ;
+    };
+  };
+
   programs.kitty = {
     enable = true;
 
@@ -30,6 +43,8 @@
     # 2. 窗口外观与交互行为
     # ==========================================
     settings = {
+      shell = lib.getExe config.programs.fish.package;
+
       # --- 去掉顶部窗口栏（隐藏客户端标题栏与系统边框） ---
       hide_window_decorations = "yes";
 

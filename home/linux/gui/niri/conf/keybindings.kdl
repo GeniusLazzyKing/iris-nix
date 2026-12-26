@@ -20,8 +20,18 @@ binds {
     // 显示快捷键帮助浮层
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // 启动终端（Kitty）、应用启动器（I.R.I.S）与锁屏（swaylock）
-    Mod+Return  hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
+    // 个人 Kitty 复用同一个浮层，Foot 每次通过常驻服务新开窗口。
+    Mod+Return repeat=false hotkey-overlay-title="显示或隐藏个人 Kitty" {
+        spawn "kitten" "quick-access-terminal" "--instance-group=iris-personal" \
+            "-o" "app_id=iris-personal" "-o" "edge=center-sized" \
+            "-o" "columns=112" "-o" "lines=30" "-o" "background_opacity=1" \
+            "-o" "kitty_override=window_padding_width=8"
+    }
+    Mod+Shift+Return repeat=false hotkey-overlay-title="新建 Foot 终端" {
+        spawn "footclient" "-N" "-o" "csd.size=0"
+    }
+
+    // 应用启动器与锁屏
     Mod+D       hotkey-overlay-title="Run an Application: I.R.I.S" { spawn "iris-launcher"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 

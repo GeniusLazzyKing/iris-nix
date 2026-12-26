@@ -11,6 +11,17 @@ layer-rule {
     place-within-backdrop true
 }
 
+// 给浮层加阴影，收起后不影响背景。
+layer-rule {
+    match namespace="^iris-personal$" layer="overlay"
+    shadow {
+        on
+        softness 24
+        spread 4
+        color "#00000080"
+    }
+}
+
 window-rule {
     match app-id=r#"^org\.wezfurlong\.wezterm$"#
     default-column-width {}
@@ -38,7 +49,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id="(?i)^(kitty|com[.]mitchellh[.]ghostty|org[.]wezfurlong[.]wezterm)$"
+    match app-id="(?i)^(foot|kitty|com[.]mitchellh[.]ghostty|org[.]wezfurlong[.]wezterm)$"
     open-on-workspace "1terminal"
 }
 

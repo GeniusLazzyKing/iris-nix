@@ -125,10 +125,10 @@ I.R.I.S 额外通过 `--config` 加载 Nix 生成的 TOML。两台使用同一�
 
 | 范围         | 参考仓库                                                 | I.R.I.S 与保留原因                                                                                                                                                                                                   |
 | ------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 桌面组件     | Niri 调用 Noctalia，包含额外的剪贴板同步和主机定制       | [Niri](../home/linux/gui/niri/) 启动 Waybar 和 awww，Fuzzel 供电源菜单使用，保留 Mako 软件包。KDL 用仓库外链，每台单独链接显示器文件，壁纸文件需另行恢复。                                                           |
+| 桌面组件     | Niri 调用 Noctalia，包含额外的剪贴板同步和主机定制       | [Niri](../home/linux/gui/niri/) 启动 Waybar 和 awww，Fuzzel 供电源菜单使用，通知由 Dunst 处理。KDL 用仓库外链，每台单独链接显示器文件，壁纸文件需另行恢复。                                                          |
 | 工作区       | ai 按屏幕脚本重排，包含 `5utility`，部分程序默认最大化   | [窗口规则](../home/linux/gui/niri/conf/windowrules.kdl) 统一 1 终端、2 浏览器、3 通讯、4 娱乐、0 其他。取消默认最大化，间隔和聚焦框均为 2。网络、蓝牙在当前工作区浮动，Steam 好友浮动，数字 Steam 游戏 ID 默认全屏。 |
 | 状态栏       | Noctalia 的面板与主机配置                                | [Waybar](../home/linux/gui/waybar/) 采用 Mechabar 模块和 Gruvbox 色板。左侧工作区与标题，居中音量、网络、蓝牙、棱镜、时钟、麦克风，右侧媒体、托盘、电源。两台同款，均不显示电池。                                    |
-| 输入与终端   | Fcitx5、Rime 和小鹤方案，另有语音输入和跨平台 Kitty 配置 | [微软双拼](../home/base/gui/rime/)、美式键盘、Maple Mono NF CN 和 Gruvbox Kitty。`Mod+Return` 启动 Kitty，`Mod+D` 打开[单行应用启动器](../home/linux/gui/base/iris-launcher/)。                                      |
+| 输入与终端   | Fcitx5、Rime 和小鹤方案，另有语音输入和跨平台 Kitty 配置 | [微软双拼](../home/base/gui/rime/)、美式键盘、Maple Mono NF CN 和 Gruvbox Kitty。`Mod+Return` 切换 Fish，`Mod+Shift+Return` 新开 Foot（Bash），`Mod+D` 打开[单行应用启动器](../home/linux/gui/base/iris-launcher/)。 |
 | 日常应用     | 多款 Nixpak 浏览器、沙箱媒体程序、桌面工具和音效预设     | [用户软件](../home/linux/gui/base/) 选 qutebrowser、imv、mpv、MPD 与 ncmpcpp。保留 PipeWire、蓝牙开机供电和 bluetui。输出设备及音量由会话选择。                                                                      |
 | 命令行与协作 | 公共编辑器选 Helix，另有 Pi、集群管理、扩展技能和自动化  | 默认编辑器为 Neovim。[工位](../home/base/tui/agents/packages.nix) 由 Herdr 管理 Codex、OpenCode 和 agy，保留 OpenCode V2 的命令映射。`iris-desk` 进入本仓库会话。                                                    |
 

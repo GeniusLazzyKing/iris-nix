@@ -37,6 +37,24 @@ iris-crimson 第 53 代（6.18.67）和 iris-uv 第 14 代（7.3.8）已执行 `
 `Mod+D` 覆盖 Waybar，仅接入应用搜索和启动，两台的开关测试均通过。Fuzzel 保留给电源菜单。
 两台共用 [qutebrowser 主题和快捷键](../home/linux/gui/base/browsers.nix)，书签和会话各自保留。
 
+2026-12-26，iris-uv 从第 24 代切换到第 25 代。Home Manager 激活成功，
+已验证[微信和 QQ](../iris/handoff.md#uv-的微信和-qq)的正式入口和 Qt 登录变量。
+保留第 22 代启动的桌面会话。Niri、Mihomo、greetd 和 llama-swap 持续运行，
+系统和用户均无失败单元。Qt 外观待重新登录后验证。
+
+同日，UV 从第 25 代启动后已核对 Qt 会话变量。UV 切换到第 26 代，T430 切换到第 61 代。
+两台的 Home Manager 都已激活，系统和用户均无失败单元。
+[Zathura 配置](../iris/handoff.md#两台的-zathura)指向同一份 Nix Store 文件。
+在 UV 的隔离 Wayland 会话用临时 PDF 验证了新窗口隐藏标题栏并保留状态栏。
+
+同日，UV 第 27 代和 T430 第 62 代改用 [Dunst](../iris/handoff.md#两台的桌面通知)。
+已验证两台的通知接口均由 Dunst 1.13.2 接管，测试通知发送成功。UV 的隔离 Wayland 会话
+另行验证了中文、Gruvbox 配色、进度条和三种优先级的默认显示时长。
+
+同日，UV 第 28 代和 T430 第 63 代启用 [Qt 的 Gruvbox 主题](../iris/handoff.md#两台的-qt-主题)。
+两台均通过新登录脚本离屏验证 Qt 5 和 Qt 6 的 Kvantum 控件，保留 Fcitx5 插件路径。
+切换时保留了原有 Niri 会话，待重新登录后核对桌面应用。
+
 ## 音乐与播放队列
 
 T430 第 57 代和 iris-uv 第 18 代已启用 [MPD、mpc 和 ncmpcpp](../home/linux/gui/base/media.nix)。

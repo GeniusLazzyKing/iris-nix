@@ -4,6 +4,7 @@
 
 set font 'JetBrains Mono normal 15'
 set guioptions 'sv'
+set window-decoration false
 set selection-clipboard clipboard
 set selection-notification false
 set statusbar-h-padding 0

@@ -134,6 +134,9 @@ in
   # 在新装系统上也能直接用 nix run .#secrets，不依赖系统已完成切换。
   packages = forAllSystems (system: {
     secrets = nixpkgs.legacyPackages.${system}.callPackage ../secrets/package.nix { };
+    deploy-infrared = nixpkgs.legacyPackages.${system}.callPackage ../nixos-installer/infrared {
+      image = nixosConfigurations.infrared.config.system.build.images.qemu-efi;
+    };
   });
 
   # 后续接上 macOS 后放开下方一行：

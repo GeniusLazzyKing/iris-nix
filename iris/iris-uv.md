@@ -71,6 +71,10 @@ T430 可远程发起任务、核对产物和部署。它在编译 ncmpcpp 时曾
 
 第 18 代启用 MPD 与 ncmpcpp。第 21 代接入 Podman、NVIDIA CDI 和 Basalt，第 22 代加入
 zswap 与 Niri 显存池规则。第 23 代启用独立的 Mihomo，第 24 代加入终端和阅读工具。
+第 25 代由 Home Manager 提供[微信和 QQ](./handoff.md#uv-的微信和-qq)，并配置 Qt 会话变量。
+第 26 代与 T430 共用[隐藏标题栏的 Zathura 配置](./handoff.md#两台的-zathura)。
+第 27 代与 T430 一同换用 [Dunst 桌面通知](./handoff.md#两台的桌面通知)。
+第 28 代与 T430 一同启用 [Qt 的 Gruvbox 主题](./handoff.md#两台的-qt-主题)。
 各阶段验证范围见[部署记录](../docs/deployment-history.md)。
 
 两盘均未加密。普通重启会重建上限为 4

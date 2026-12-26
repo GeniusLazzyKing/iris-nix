@@ -45,7 +45,7 @@ T430（`iris-crimson`）和台式机（`iris-uv`）。三位智能体统一用�
 
 - 每次先查参考仓库的同类文件、上级导入和主机入口。逐项对齐相对路径、文件拆分、导入顺序、参数传递、选项、默认值、条件合并和链接方式。找不到现成方案时说明查过哪里，再参考相邻模块和上游项目。无法访问时明确告知。
 - 保留 `iris-nix` 仓库名、本机硬件、账号、网络、主题、快捷键和输入法。版本以本仓库的 `flake.lock`
-  为准。保留 `niri-session`、Waybar、Fuzzel、Mako 和 awww，不随参考实现引入额外桌面组件或服务。
+  为准。保留 `niri-session`、Waybar、Fuzzel、Dunst 和 awww，不随参考实现引入额外桌面组件或服务。
 - 文件名用 `kebab-case.nix`。复用属性优先用 `inherit (...)`，条件配置用 `lib.mkIf`、`lib.optional`
   或 `lib.optionals`。为选项写清用途，默认值用 `lib.mkDefault`，必要时才用 `lib.mkForce`。
 - 中文注释跟随相邻文件。Nix 用 `#` 和 `I.R.I.S NIX — 名称`，KDL 用 `//` 和
@@ -98,7 +98,18 @@ T430（`iris-crimson`）和台式机（`iris-uv`）。三位智能体统一用�
 - [Nix 语法与命令速查](./docs/nix-notes.md)
 - [本机系统入口](./outputs/x86_64-linux/src/iris-crimson.nix)、[用户入口](./home/hosts/linux/iris-crimson.nix)、[工位配置](./home/base/tui/agents/packages.nix)
 - [部署履历和验证记录](./docs/deployment-history.md)与[项目待办](./iris/TODO.md)
-- 阶段结束时简短更新本条和[交接](./iris/handoff.md)。2026-12-26 核对了 Crimson 第 60 代、
-  UV 第 24 代和 UV 的 Codex 工位。两台独立维护工作树，切换机器前先核对 Git 状态。
+- 阶段结束时简短更新本条和[交接](./iris/handoff.md)。2026-12-26 核对了 Crimson 第 67 代、
+  UV 第 32 代和 UV 的 Codex 工位。两台独立维护工作树，切换机器前先核对 Git 状态。
+  两台均由 [Dunst](./home/linux/gui/base/dunst.nix) 接收桌面通知，使用 Gruvbox 配色。
+  两台共用的 [Zathura 配置](./home/linux/gui/base/zathurarc)已隐藏标题栏，保留底部状态栏。
+  两台的 [Qt 控件主题](./iris/handoff.md#两台的-qt-主题)使用 Kvantum，切换后需重新登录。
+  两台按 `Mod+Return` 显隐 Kitty 浮层，按 `Mod+Shift+Return` 新开无标题栏的
+  [Foot 终端](./iris/handoff.md#两台的-foot)。Kitty 用 Fish，Foot 和系统登录用 Bash，提示符各自配置。
+  仅 UV 由 Home Manager 提供[微信和 QQ](./iris/handoff.md#uv-的微信和-qq)。
+  [iris-infrared](./nixos-installer/infrared/README.md) 已由 NAS 的系统 libvirt 管理，输出为
+  `infrared`。安装只面向虚拟机内的官方 ISO，禁止把 NAS 管理地址或物理盘当作目标。
+  NAS 的个人目录已迁至[第 2 卷](./iris/handoff.md#nas-其他存储卷)。第 1、3、4 卷有读错记录。
+  [第 3 卷过渡部署](./iris/handoff.md#nas-第-3-卷过渡部署)只放可重建的系统和缓存。保留 UV 恢复包。
+  缓存服务已启用，[长期签名和自动发布](./iris/TODO.md#存储与构建)仍待配置。
   两套公开系统均默认使用 `secrets/empty/`，验证新克隆无需私库。
   不要从 Fuzzel 另启 Sunshine，以免绕过 Nix 配置。恢复推理环境前先备份 SSD 上的本机文件。
