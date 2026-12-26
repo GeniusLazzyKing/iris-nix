@@ -111,5 +111,7 @@ T430（`iris-crimson`）和台式机（`iris-uv`）。三位智能体统一用�
   NAS 的个人目录已迁至[第 2 卷](./iris/handoff.md#nas-其他存储卷)。第 1、3、4 卷有读错记录。
   [第 3 卷过渡部署](./iris/handoff.md#nas-第-3-卷过渡部署)只放可重建的系统和缓存。保留 UV 恢复包。
   缓存服务已启用，[长期签名和自动发布](./iris/TODO.md#存储与构建)仍待配置。
+  UV 本地提交 `e3235ac`
+  已补齐桌面与 Infrared 模块。重启前先核对[浏览器和终端历史持久化](./iris/TODO.md#nixos-核查与修复)。
   两套公开系统均默认使用 `secrets/empty/`，验证新克隆无需私库。
   不要从 Fuzzel 另启 Sunshine，以免绕过 Nix 配置。恢复推理环境前先备份 SSD 上的本机文件。

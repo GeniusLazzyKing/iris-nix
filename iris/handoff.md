@@ -31,6 +31,10 @@ readlink -f /run/booted-system
 提交、推送或启用系统配置要按当次授权执行。拉取前注意 Niri 和 Waybar 的链接，
 详见[双机交接](../docs/git.md#双机交接)。构建放在 UV，自动远程构建尚未接通。
 
+2026-12-26 在 UV 将此前未跟踪的 16 个文件纳入本地提交 `e3235ac`。干净克隆中三台主机和
+UV 安装器均通过离线求值，UV 桌面输出与第 32 代一致。另机同步前核对远端提交号及本地改动。
+**UV 重启前先保存 qutebrowser 数据和需要的 Shell 历史**，详见[核查与修复](./TODO.md#nixos-核查与修复)。
+
 ## 已经能用什么
 
 - UV 已核对 `codex`、`herdr`、`iris-desk` 和 Codex 登录状态。`~/iris-nix` 与 `~/.codex`
@@ -63,9 +67,9 @@ readlink -f /run/booted-system
 `Mod+D` 搜索“微信”或“QQ”使用 `/etc/profiles/per-user/$USER/share/applications/`
 下的正式入口。未登录客户端，保留 `~/.var/app/` 下的应用数据。
 
-本次通过 `nixos-rebuild switch --store-path` 激活包含未跟踪文件的临时副本构建结果。
-下次从 Git 工作树构建前，确认 `home/linux/gui/base/misc.nix` 和 `hardening/nixpaks/`
-下的 `wechat.nix`、`qq.nix`、`modules/wechat-policy.nix` 均在 Flake 源中。
+第 25 代通过 `nixos-rebuild switch --store-path` 激活临时副本的构建结果。
+`home/linux/gui/base/misc.nix` 和 `hardening/nixpaks/` 下的 `wechat.nix`、`qq.nix`、
+`modules/wechat-policy.nix` 已随 `e3235ac` 纳入 Git。
 
 ### 两台的 Qt 主题
 
@@ -82,7 +86,7 @@ Home Manager 为 Qt 5 和 Qt 6 安装 Kvantum 插件，保留 Fcitx5 插件路�
 
 两台的 [zathurarc](../home/linux/gui/base/zathurarc) 已同步 `set window-decoration false`。
 新窗口隐藏顶部标题栏，保留 Gruvbox 配色和底部状态栏，按 `b` 可切换状态栏。
-切换前已打开的窗口需重新打开。两台的这行改动都还没提交。
+切换前已打开的窗口需重新打开。
 
 ### 两台的桌面通知
 
@@ -90,7 +94,6 @@ Home Manager 为 Qt 5 和 Qt 6 安装 Kvantum 插件，保留 Fcitx5 插件路�
 无需在 Niri 里重复自启。沿用
 [Dotfiles 的通知布局和时长](https://github.com/GeniusLazzyKing/Dotfiles/blob/4859225b21d0e70cf9279519ae724dd78c28c532/.config/dunst/dunstrc)，
 低优先级和普通通知默认显示 7 秒和 12 秒，紧急通知用 Gruvbox 黄框，默认常驻。
-两台的 `dunst.nix` 都尚未跟踪，下次构建前确认 Flake 源包含该文件。
 
 ### 两台的 Foot
 
@@ -121,7 +124,6 @@ Fish 使用 `~/.config/fish/starship.toml`，与
 [Dotfiles 的配置](https://github.com/GeniusLazzyKing/Dotfiles/blob/4859225b21d0e70cf9279519ae724dd78c28c532/.config/fish/starship.toml)
 一致。插入、普通、可视、替换单字符和连续替换模式分别显示 `[I]`、`[N]`、`[V]`、`[r]`、`[R]`。
 命令失败后显示 `[E]`。从 Fish 进入 Bash 时恢复 `◈`，退出后回到 Fish。
-两边的 `foot.nix` 均未跟踪，下次构建前确认 Flake 源包含该文件。
 
 ## NAS 第 4 卷读错误
 
